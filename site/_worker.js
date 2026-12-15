@@ -616,10 +616,20 @@ export default {
       return rewriter.transform(bookedResponse);
     }
 
+    // Return only public Supabase browser configuration, never a secret or service role key.
+    if (url.pathname === "/api/workbook-auth-config") {
+      if (request.method !== "GET") return new Response("Method not allowed", {status:405,headers:{Allow:"GET"}});
+      const projectUrl = typeof env.SUPABASE_URL === "string" ? env.SUPABASE_URL.trim().replace(/\/$/,"") : "";
+      const publishableKey = typeof env.SUPABASE_PUBLISHABLE_KEY === "string" ? env.SUPABASE_PUBLISHABLE_KEY.trim() : "";
+      const enabled = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(projectUrl) && /^sb_publishable_[A-Za-z0-9_-]+$/.test(publishableKey);
+      return Response.json(enabled ? {enabled:true,url:projectUrl,publishableKey} : {enabled:false},{headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex"}});
+    }
+
     // Standalone workbook pages: no legacy guide hydration or third-party tracking.
-    if (url.pathname === "/welcome" || url.pathname === "/welcome/" || /^\/welcome\/workbook\/[a-z0-9-]+\/?$/.test(url.pathname)) {
+    if (url.pathname === "/welcome" || url.pathname === "/welcome/" || url.pathname === "/welcome/login" || url.pathname === "/welcome/login/" || /^\/welcome\/workbook\/[a-z0-9-]+\/?$/.test(url.pathname)) {
       const isDashboard = url.pathname === "/welcome" || url.pathname === "/welcome/";
       const page = isDashboard ? "dashboard" : url.pathname.split("/").filter(Boolean).pop();
+      if (page === "login" && request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", {status:405,headers:{Allow:"GET, HEAD"}});
       const assetUrl = new URL(request.url);
       assetUrl.pathname = "/workbook-pages/" + page + ".txt";
       assetUrl.search = "";
@@ -630,9 +640,13 @@ export default {
       headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.set("Cache-Control", "no-store");
       headers.set("X-Content-Type-Options", "nosniff");
-      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      headers.set("Referrer-Policy", page === "login" ? "no-referrer" : "strict-origin-when-cross-origin");
       headers.delete("Location");
-      return new Response(asset.body, {status:200,headers});
+      const workbookResponse = new Response(asset.body, {status:200,headers});
+      return new HTMLRewriter()
+        .on("head", {element(element){element.append('<link rel="stylesheet" href="/assets/workbook-auth-v1.css">',{html:true});}})
+        .on('header.top nav', {element(element){element.prepend('<a class="account-link" href="/welcome/login">Login</a>',{html:true});}})
+        .transform(workbookResponse);
     }
 
     const response = await env.ASSETS.fetch(request);
