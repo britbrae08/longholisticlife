@@ -51,3 +51,12 @@
 
 /assets/workshop-booked-v1.js
   Cache-Control: no-store, max-age=0
+
+# Interactive workbook pages and assets.
+/workbook-pages/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Cache-Control: no-store
+/assets/workbook-v1.css
+  Cache-Control: no-store
+/assets/workbook-v1.js
+  Cache-Control: no-store

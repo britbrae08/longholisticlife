@@ -616,6 +616,25 @@ export default {
       return rewriter.transform(bookedResponse);
     }
 
+    // Standalone workbook pages: no legacy guide hydration or third-party tracking.
+    if (url.pathname === "/welcome" || url.pathname === "/welcome/" || /^\/welcome\/workbook\/[a-z0-9-]+\/?$/.test(url.pathname)) {
+      const isDashboard = url.pathname === "/welcome" || url.pathname === "/welcome/";
+      const page = isDashboard ? "dashboard" : url.pathname.split("/").filter(Boolean).pop();
+      const assetUrl = new URL(request.url);
+      assetUrl.pathname = "/workbook-pages/" + page + ".txt";
+      assetUrl.search = "";
+      const asset = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      if (!asset.ok) return new Response("Workbook page not found. Return to /welcome.", {status:404,headers:{"Content-Type":"text/plain; charset=UTF-8","X-Robots-Tag":"noindex"}});
+      const headers = new Headers(asset.headers);
+      headers.set("Content-Type", "text/html; charset=UTF-8");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.set("Cache-Control", "no-store");
+      headers.set("X-Content-Type-Options", "nosniff");
+      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+      headers.delete("Location");
+      return new Response(asset.body, {status:200,headers});
+    }
+
     const response = await env.ASSETS.fetch(request);
     const contentType = response.headers.get("content-type") || "";
     if (!contentType.toLowerCase().includes("text/html")) return response;
