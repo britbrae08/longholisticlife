@@ -40,8 +40,8 @@ const homeSchema = {
       "@type": "WebPage",
       "@id": `${PRIMARY_ORIGIN}/#webpage`,
       "url": `${PRIMARY_ORIGIN}/`,
-      "name": "Christian Holistic Health Coaching for Women | Long Holistic Life",
-      "description": "Faith-based holistic health coaching and a free whole-person wellness guide for busy Christian women seeking sustainable health rhythms.",
+      "name": "Free Online NEW CREATION Workbook | Long Holistic Life",
+      "description": "Instant free online access to the NEW CREATION Workbook, with eleven faith-centered interactive wellness units for busy Christian women.",
       "isPartOf": { "@id": `${PRIMARY_ORIGIN}/#website` },
       "about": { "@id": `${PRIMARY_ORIGIN}/#organization` },
       "inLanguage": "en-US"
@@ -63,10 +63,10 @@ const homeSchema = {
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Is the NEW CREATION guide really free?",
+          "name": "Is the NEW CREATION Workbook really free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. It is a free digital resource from Long Holistic Life with no purchase required."
+            "text": "Yes. Sign up for instant online access to the complete NEW CREATION Workbook, including all eleven units. No purchase is required."
           }
         },
         {
@@ -82,7 +82,7 @@ const homeSchema = {
           "name": "What if I have a medical condition or take medication?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Continue working with your licensed healthcare professional. The guide provides general education and reflection; it does not diagnose, treat, or replace individualized medical advice."
+            "text": "Continue working with your licensed healthcare professional. The workbook provides general education and reflection; it does not diagnose, treat, or replace individualized medical advice."
           }
         }
       ]
@@ -107,6 +107,18 @@ const unifiedHeader = `
     <a class="lhl-header-cta" href="/#free-guide">Get the Free Guide</a>
   </nav>
 </div>`;
+
+const homeHeader = unifiedHeader
+  .replace('    <a href="/new-creation/">NEW CREATION</a>\n', "")
+  .replace('    <a class="lhl-header-workshop" href="/workshop">Workshop</a>\n', "")
+  .replace('href="/#free-guide">Get the Free Guide</a>', 'href="#free-guide">Sign Up</a>');
+
+class HomeHeaderHandler {
+  element(element) {
+    element.setAttribute("class", "lhl-site-header lhl-home-header");
+    element.setInnerContent(homeHeader, { html: true });
+  }
+}
 
 const welcomeHeader = unifiedHeader.replace(
   'class="lhl-header-cta" href="/#free-guide">Get the Free Guide</a>',
@@ -165,7 +177,7 @@ const welcomeConsultationSection = `
 
 class ReplaceTitle {
   element(element) {
-    element.setInnerContent("Christian Holistic Health Coaching for Women | Long Holistic Life");
+    element.setInnerContent("Free Online NEW CREATION Workbook | Long Holistic Life");
   }
 }
 
@@ -173,7 +185,7 @@ class ReplaceDescription {
   element(element) {
     element.setAttribute(
       "content",
-      "Faith-based holistic health coaching for busy Christian women. Build sustainable rhythms for nourishment, energy, stress, sleep, movement, relationships, and spiritual well-being."
+      "Sign up for instant free online access to the NEW CREATION Workbook. Explore eleven interactive faith-centered wellness units, reflections, and practical exercises."
     );
   }
 }
@@ -199,14 +211,14 @@ class HomeHeadHandler {
 <meta name="theme-color" content="#F7F4EE">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Long Holistic Life">
-<meta property="og:title" content="Christian Holistic Health Coaching for Women | Long Holistic Life">
-<meta property="og:description" content="Faith-based whole-person health coaching and a free NEW CREATION guide for busy Christian women who want sustainable wellness rhythms without another extreme plan.">
+<meta property="og:title" content="Free Online NEW CREATION Workbook | Long Holistic Life">
+<meta property="og:description" content="Sign up for instant online access to the free NEW CREATION Workbook, with eleven interactive whole-person wellness units grounded in Christian faith.">
 <meta property="og:url" content="${PRIMARY_ORIGIN}/">
 <meta property="og:image" content="${PRIMARY_ORIGIN}/lhl-logo.png">
 <meta property="og:image:alt" content="Long Holistic Life sunrise and pathway logo">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Christian Holistic Health Coaching for Women">
-<meta name="twitter:description" content="Faith-based whole-person coaching and the NEW CREATION wellness framework for sustainable health rhythms.">
+<meta name="twitter:title" content="Free Online NEW CREATION Workbook">
+<meta name="twitter:description" content="Explore eleven interactive wellness units in your free online NEW CREATION Workbook. Sign up for instant access.">
 <meta name="twitter:image" content="${PRIMARY_ORIGIN}/lhl-logo.png">
 <script type="application/ld+json">${JSON.stringify(homeSchema)}</script>`,
       { html: true }
@@ -660,7 +672,11 @@ export default {
         .on("head", new HomeHeadHandler())
         .on('img[src="/lhl-logo.png"]', new LogoImageHandler())
         .on('link[rel="preload"][href="/lhl-logo.png"]', new LogoPreloadHandler());
-      rewriter = applySiteChrome(rewriter);
+      rewriter = rewriter
+        .on("head", new BrandHeadHandler())
+        .on("header", new HomeHeaderHandler())
+        .on("footer", new UnifiedFooterHandler())
+        .on('link[rel*="icon"]', new FaviconHandler());
       return rewriter.transform(response);
     }
 
