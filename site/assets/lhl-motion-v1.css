@@ -1,0 +1,47 @@
+/* Long Holistic Life: calm, optional motion and accessible interactions. */
+:root{--lhl-motion-ease:cubic-bezier(.22,.61,.36,1);--lhl-motion-green:#33483B;--lhl-motion-sage:#98A993;--lhl-motion-blush:#E8C7C8;--lhl-motion-cream:#F7F4EE;--lhl-motion-light:#E2E9DF;--lhl-motion-gold:#C79B4A}
+@keyframes lhl-appear{from{opacity:.76;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes lhl-menu-in{from{opacity:0;translate:0 -5px}to{opacity:1;translate:0 0}}
+@keyframes lhl-feedback{0%{opacity:.7;scale:.97}100%{opacity:1;scale:1}}
+@keyframes lhl-accent-in{from{scale:0 1;opacity:0}to{scale:1 1;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  .lhl-motion-reveal{animation:lhl-appear 520ms var(--lhl-motion-ease) both;animation-delay:var(--lhl-motion-delay,0ms)}
+  .workbook-menu[open] .workbook-menu-panel{animation:lhl-menu-in 180ms var(--lhl-motion-ease) both}
+  .lhl-feedback{animation:lhl-feedback 300ms var(--lhl-motion-ease) both}
+  .lhl-motion-heading:after{animation:lhl-accent-in 580ms var(--lhl-motion-ease) both}
+  .button,.tile,.workbook-menu summary,.workbook-menu-panel a,.framework-list .lhl-framework-choice{transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms var(--lhl-motion-ease)}
+  .tile .arrow{transition:transform 180ms var(--lhl-motion-ease)}
+  .button:not(:disabled):active,.tile:active{transform:translateY(1px)}
+  @media(hover:hover) and (pointer:fine){
+    .button:not(:disabled):hover{transform:translateY(-2px)}
+    .tile:hover .arrow{transform:translateX(3px)}
+    .framework-list .lhl-framework-choice:hover{box-shadow:inset 0 0 0 2px var(--lhl-motion-sage)}
+  }
+  .lhl-photo-reveal{animation:lhl-appear 620ms var(--lhl-motion-ease) both}
+}
+.lhl-motion-heading:after{content:"";display:block;height:2px;width:54px;border-radius:4px;background:var(--lhl-motion-gold);margin:14px 0 0;transform-origin:left}
+.centered .lhl-motion-heading:after,.final-cta-inner .lhl-motion-heading:after{margin-left:auto;margin-right:auto;transform-origin:center}
+.framework-list .lhl-framework-choice{appearance:none;display:flex;align-items:center;gap:13px;min-height:78px;padding:17px;text-align:left;border:0;background:var(--deep-green,#33483B);color:var(--light-stone,#EEE7DF);font:inherit;font-size:.74rem;font-weight:600;line-height:1.35;cursor:pointer;width:100%;border-radius:0}
+.framework-list .lhl-framework-choice[aria-pressed=true]{background:#E2E9DF;color:#33483B;box-shadow:inset 0 0 0 2px #98A993}
+.framework-list .lhl-framework-choice[aria-pressed=true] b{color:#33483B;border-color:#98A993}
+.framework-list .lhl-framework-choice:focus-visible,.workbook-menu summary:focus-visible{outline:3px solid #C79B4A;outline-offset:2px;z-index:2}
+.lhl-framework-description{margin:14px 0 0;padding:22px 24px;border-radius:16px;background:#F7F4EE;color:#33483B;min-height:120px;border:1px solid #E6D6B2}
+.lhl-framework-description h3{margin:0 0 7px;color:#33483B;font-size:clamp(1.2rem,2vw,1.55rem);line-height:1.3}
+.lhl-framework-description p{margin:0;color:#33483B;line-height:1.6}
+.lhl-framework-hint{margin:18px 0 -40px;color:inherit;font-size:.9rem}
+.lhl-progress-visual{grid-column:1/-1;position:relative;height:10px;border-radius:100px;background:#C5D1C2;overflow:hidden}
+.lhl-progress-fill{position:absolute;inset:0;background:#33483B;border-radius:100px;transform-origin:left center;transform:scaleX(var(--lhl-progress,0))}
+@media(prefers-reduced-motion:no-preference){.lhl-progress-fill{transition:transform 650ms var(--lhl-motion-ease)}}
+.lhl-native-progress-hidden{position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.lhl-milestone{grid-column:1/-1;background:#F7F4EE;border:1px solid #E6D6B2;color:#33483B;border-radius:14px;padding:15px 18px}
+.lhl-milestone strong{display:block}
+.complete.lhl-completed{border:1px solid #98A993;background:#E2E9DF}
+.complete.lhl-completed #complete-status{font-weight:700}
+#save-status.lhl-saved{color:#33483B;font-weight:650}
+.lesson [data-answer]{transition:border-color 180ms ease,box-shadow 180ms ease}
+.lesson [data-answer]:focus{border-color:#33483B;box-shadow:0 0 0 3px #E2E9DF}
+.lesson select[data-answer].lhl-answered{border-color:#33483B;background:#F7F4EE}
+.lhl-answer-count{color:#526459;font-size:.85rem;margin:0 0 12px}
+@media(max-width:760px){.framework-list .lhl-framework-choice{min-height:88px;padding:13px}.lhl-framework-description{padding:17px}.lhl-framework-hint{margin-bottom:-40px}}
+@media(prefers-reduced-motion:reduce){.lhl-motion-reveal,.lhl-photo-reveal,.lhl-feedback,.lhl-motion-heading:after,.workbook-menu[open] .workbook-menu-panel{animation:none!important}.lhl-progress-fill,.lesson [data-answer],.button,.tile,.workbook-menu summary,.framework-list .lhl-framework-choice{transition:none!important}.button,.tile{transform:none!important}}
+@media print{.lhl-motion-reveal,.lhl-photo-reveal,.lhl-feedback{animation:none!important}.lhl-progress-visual,.lhl-milestone,.lhl-answer-count{display:none!important}}

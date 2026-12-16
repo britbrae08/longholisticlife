@@ -644,7 +644,7 @@ export default {
       headers.delete("Location");
       const workbookResponse = new Response(asset.body, {status:200,headers});
       return new HTMLRewriter()
-        .on("head", {element(element){element.append('<link rel="stylesheet" href="/assets/workbook-auth-v2.css">',{html:true});}})
+        .on("head", {element(element){element.append('<link rel="stylesheet" href="/assets/workbook-auth-v2.css"><link rel="stylesheet" href="/assets/lhl-motion-v1.css"><script defer src="/assets/lhl-motion-v1.js"></script>',{html:true});}})
         .on('header.top nav', {element(element){element.setInnerContent("<details class=\"workbook-menu\"><summary aria-label=\"Navigation menu\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg><span>Menu</span></summary><div class=\"workbook-menu-panel\"><a href=\"/welcome/login\">Login</a><a href=\"/welcome\">Dashboard</a><a href=\"/workshop\">Workshops</a><a href=\"https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany\" target=\"_blank\" rel=\"noopener noreferrer\">Book a Call <span aria-hidden=\"true\">↗</span></a></div></details>",{html:true});}})
         .transform(workbookResponse);
     }
