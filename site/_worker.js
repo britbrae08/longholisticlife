@@ -101,27 +101,13 @@ const unifiedHeader = `
   </a>
   <nav class="lhl-header-nav" aria-label="Main navigation">
     <a href="/coaching/">Coaching</a>
-    <a href="/new-creation/">NEW CREATION</a>
-    <a class="lhl-header-workshop" href="/workshop">Workshop</a>
     <a href="/about/">About</a>
-    <a class="lhl-header-cta" href="/#free-guide">Get the Free Guide</a>
+    <a class="lhl-header-cta" href="/#free-guide">Sign Up</a>
   </nav>
 </div>`;
 
-const homeHeader = unifiedHeader
-  .replace('    <a href="/new-creation/">NEW CREATION</a>\n', "")
-  .replace('    <a class="lhl-header-workshop" href="/workshop">Workshop</a>\n', "")
-  .replace('href="/#free-guide">Get the Free Guide</a>', 'href="#free-guide">Sign Up</a>');
-
-class HomeHeaderHandler {
-  element(element) {
-    element.setAttribute("class", "lhl-site-header lhl-home-header");
-    element.setInnerContent(homeHeader, { html: true });
-  }
-}
-
 const welcomeHeader = unifiedHeader.replace(
-  'class="lhl-header-cta" href="/#free-guide">Get the Free Guide</a>',
+  'class="lhl-header-cta" href="/#free-guide">Sign Up</a>',
   'class="lhl-header-cta" href="/welcome" data-lhl-booking-jump="true">Book a Call</a>'
 );
 
@@ -196,7 +182,7 @@ class BrandHeadHandler {
       `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/sitewide-brand-v2.css">`,
+<link rel="stylesheet" href="/assets/sitewide-brand-v3.css">`,
       { html: true }
     );
   }
@@ -675,7 +661,7 @@ export default {
         .on('link[rel="preload"][href="/lhl-logo.png"]', new LogoPreloadHandler());
       rewriter = rewriter
         .on("head", new BrandHeadHandler())
-        .on("header", new HomeHeaderHandler())
+        .on("header", new UnifiedHeaderHandler())
         .on("footer", new UnifiedFooterHandler())
         .on('link[rel*="icon"]', new FaviconHandler());
       return rewriter.transform(response);

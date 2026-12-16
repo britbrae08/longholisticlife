@@ -60,3 +60,6 @@
   Cache-Control: no-store
 /assets/workbook-v1.js
   Cache-Control: no-store
+
+/assets/sitewide-brand-v3.css
+  Cache-Control: no-store, max-age=0
