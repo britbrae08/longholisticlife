@@ -28,3 +28,29 @@
 .auth-email-sent .email-sent-heading::before{content:"\2713";display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:#E2E9DF;color:#33483B;font-size:19px;font-weight:700}
 .auth-email-sent .email-sent-instructions,.auth-email-sent .email-sent-hint{display:block;color:#F7F4EE}
 .auth-email-sent .email-sent-hint{border-top:1px solid #98A993;padding-top:12px;margin-top:14px;font-size:.9rem;line-height:1.5}
+
+/* Workbook notes in the shared footer. */
+.foot .workbook-notes-shell{display:block;margin-bottom:24px}
+.foot #my-notes.workbook-notes{width:100%;margin:0;border:1px solid #98A993;border-radius:18px;overflow:hidden;background:#F7F4EE;scroll-margin-top:100px}
+.workbook-notes summary{display:flex;align-items:center;gap:13px;padding:18px 20px;cursor:pointer;list-style:none;background:#33483B;color:#F7F4EE;min-height:70px}
+.workbook-notes summary::-webkit-details-marker{display:none}.workbook-notes summary::marker{content:""}
+.workbook-notes summary:focus-visible{outline:3px solid #C79B4A;outline-offset:-4px}
+.workbook-notes .notes-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid #98A993;border-radius:12px;background:#E2E9DF;color:#33483B;font-size:26px}
+.notes-heading{flex:1;min-width:0}.notes-heading strong,.notes-heading small{display:block;color:#F7F4EE}.notes-heading strong{font-size:1.25rem;line-height:1.3}.notes-heading small{font-size:.86rem;margin-top:3px}
+.notes-chevron{width:12px;height:12px;border-right:2px solid #F7F4EE;border-bottom:2px solid #F7F4EE;transform:rotate(45deg);margin:0 5px 5px;flex:none}
+.workbook-notes[open] .notes-chevron{transform:rotate(225deg);margin-top:8px}
+.workbook-notes #notes-list{padding:clamp(14px,3vw,24px);font-size:1rem;color:#33483B}
+.workbook-notes #notes-list>p{margin:0}.workbook-notes .note-card p{margin:10px 0}
+.workbook-notes .note-action{min-height:44px}
+.foot .workbook-notes .note-card a{color:#33483B}
+/* Bottom-docked selection toolbar: separate from OS copy/paste controls. */
+.highlight-bar{left:50%;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);padding:12px 16px;gap:8px;border:1px solid #98A993;border-radius:18px;box-shadow:0 8px 32px #26382e45;background:#F7F4EE}
+.highlight-bar .picker-heading{width:100%;text-align:center;color:#33483B;font-size:.94rem}
+.highlight-bar .swatch,.highlight-bar .close-picker{width:clamp(34px,11vw,46px);height:clamp(34px,11vw,46px);flex:none}
+.highlight-bar .swatch:focus-visible,.highlight-bar .close-picker:focus-visible{outline:3px solid #33483B;outline-offset:2px}
+.guest-signin-prompt[hidden]{display:none!important}
+.guest-signin-prompt{position:fixed;z-index:9998;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(460px,calc(100vw - 24px));padding:20px;border:2px solid #C79B4A;border-radius:20px;background:#33483B;color:#F7F4EE;box-shadow:0 8px 36px #26382e55}
+.guest-prompt-heading{display:block;font-size:1.25rem;line-height:1.3;color:#F7F4EE}.guest-prompt-copy{margin:8px 0 14px;color:#F7F4EE;font-size:.95rem;line-height:1.5}
+.guest-prompt-actions{display:flex;gap:8px;flex-wrap:wrap}.guest-prompt-actions .button{background:#F7F4EE;color:#33483B;border-color:#F7F4EE;min-height:44px}.guest-prompt-actions .secondary{background:transparent;color:#F7F4EE;border-color:#98A993}
+@media(max-width:760px){.progress-card{grid-template-columns:minmax(0,1fr)}.progress-card .button{grid-column:1;justify-self:stretch;text-align:center;white-space:normal}.progress-card .lhl-progress-visual,.progress-card progress{grid-column:1}.workbook-notes summary{padding:16px}.highlight-bar{padding:10px 12px;gap:6px}}
+@media print{.guest-signin-prompt,.highlight-bar{display:none!important}}

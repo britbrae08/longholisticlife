@@ -9,6 +9,8 @@
   const tiles = [...document.querySelectorAll(".tile[data-unit]")];
   const complete = $("#mark-complete");
   const notes = $("#notes-list");
+  const notesPanel = $("#my-notes");
+  let noteRows = [], repaintNotes = () => {};
   const guestKey = "lhl-workbook-v1:progress";
   const progress = "lhl_workbook_progress";
   const highlights = "lhl_workbook_highlights";
@@ -123,9 +125,12 @@
     if (user && link) link.textContent = "My Account";
     if (user) {
       const shortcut = element("a","My Notes");
-      shortcut.href = "/welcome#my-notes";
+      shortcut.href = "#my-notes";
       panel.append(shortcut,button("Sign Out",signOut,"workbook-exit"));
-      shortcut.onclick = () => panel.closest("details").open = false;
+      shortcut.onclick = () => {
+        panel.closest("details").open = false;
+        if (notesPanel) { notesPanel.open = true; notesPanel.scrollIntoView({block:"start"}); }
+      };
     }
   }
   function showLogin() {
@@ -302,7 +307,6 @@
     const rows = [];
     for (;;) {
       let q = own(highlights);
-      if (!dashboard) q = q.eq("lesson_slug",page);
       const batch = await checked(q.order("created_at",{ascending:false}).order("id").range(rows.length,rows.length+199));
       rows.push(...batch);
       if (batch.length < 200) return rows;
@@ -311,15 +315,28 @@
   async function removeNote(id) {
     await checked(table(highlights).delete().eq("user_id",user.id).eq("id",id).select("id").single());
   }
+  const lessonNames = {
+    "copyright-and-disclaimer":"Copyright and Disclaimer","welcome-to-new-creation":"Welcome to NEW CREATION",
+    "your-starting-point":"Your starting point","your-eleven-unit-journey":"Your eleven-unit journey",
+    "unit-01-nutrition":"Nutrition","unit-02-energy":"Energy","unit-03-whole-person-awareness":"Whole-Person Awareness",
+    "unit-04-choice":"Choice","unit-05-rest":"Rest","unit-06-environment":"Environment","unit-07-activity":"Activity",
+    "unit-08-trust-in-god":"Trust in God","unit-09-interpersonal-relationships":"Interpersonal Relationships",
+    "unit-10-outlook":"Outlook","unit-11-new-rhythms":"New Rhythms",
+    "your-30-90-day-continuation-plan":"Your 30–90 day continuation plan",
+    "evidence-permissions-and-scope":"Evidence, permissions and scope","congratulations":"Congratulations!"
+  };
   function showNotes(rows) {
+    if (!notes) return;
     notes.replaceChildren();
-    if (!rows.length) notes.append(element("p","Select text in a lesson and choose a color. Your highlights will appear here."));
-    for (const row of rows) {
+    const valid = rows.filter(r => Object.hasOwn(lessonNames,r.lesson_slug) && colors.includes(r.color));
+    const subtitle = notesPanel?.querySelector(".notes-heading small");
+    if (subtitle) subtitle.textContent = valid.length + (valid.length===1?" saved highlight":" saved highlights");
+    if (!valid.length) notes.append(element("p","Select text in any lesson and choose a color. Your saved highlights will appear here."));
+    for (const row of valid) {
       const path = "/welcome/workbook/" + row.lesson_slug;
-      const tile = [...document.querySelectorAll("a.tile")].find(t => t.pathname === path);
-      if (!tile) continue;
-      const link = element("a",tile.dataset.name || tile.querySelector("h3")?.textContent || "Open lesson");
+      const link = element("a",lessonNames[row.lesson_slug]);
       link.href = path + "#note-" + row.id;
+      if (row.lesson_slug === page) link.onclick = () => { if (notesPanel) notesPanel.open = false; };
       const card = element("article","","note-card");
       const quote = element("mark",row.passage,"ink-" + row.color);
       const p = element("p","");
@@ -329,16 +346,25 @@
         remove.disabled = true;
         try {
           await removeNote(row.id);
-          rows.splice(rows.indexOf(row),1);
-          showNotes(rows);
+          const index = noteRows.findIndex(r => r.id === row.id);
+          if (index >= 0) noteRows.splice(index,1);
+          repaintNotes();
+          showNotes(noteRows);
         } catch { remove.disabled = false; remove.textContent = "Could not remove. Retry"; }
       });
       card.append(link,p,remove);
       notes.append(card);
     }
-    if (location.hash === "#my-notes" && !$("#my-notes").matches(":focus-within")) $("#my-notes").scrollIntoView();
   }
-  function annotate(rows) {
+  function openNotesHash() {
+    if (location.hash === "#my-notes" && notesPanel) {
+      notesPanel.open = true;
+      notesPanel.scrollIntoView({block:"start"});
+    }
+  }
+  openNotesHash();
+  window.addEventListener("hashchange",openNotesHash);
+  function annotate() {
     const root = $("main.lesson");
     if (!root) return;
     const tip = element("p","Select lesson text to highlight it.","highlight-tip");
@@ -376,24 +402,26 @@
         return;
       }
       for (const color of colors) {
-        const ranges = rows.filter(row => row.color === color).map(anchor).filter(Boolean);
+        const ranges = noteRows.filter(row => row.lesson_slug === page && row.color === color).map(anchor).filter(Boolean);
         CSS.highlights.set("lhl-"+color,new Highlight(...ranges));
       }
     }
     function jump() {
       if (!location.hash.startsWith("#note-")) return;
-      const row = rows.find(r => "#note-"+r.id === location.hash);
+      const row = noteRows.find(r => r.lesson_slug === page && "#note-"+r.id === location.hash);
       const range = row && anchor(row);
       if (!range) { tip.textContent = "This passage could not be located in the current lesson."; return; }
       for (const d of root.querySelectorAll("details")) if (range.intersectsNode(d)) d.open = true;
       requestAnimationFrame(() => window.scrollBy(0,range.getBoundingClientRect().top-innerHeight/3));
     }
+    repaintNotes = paint;
     paint();
     jump();
     window.addEventListener("hashchange",jump);
     const bar = element("div","","highlight-bar");
     bar.setAttribute("role","group");
     bar.setAttribute("aria-label","Highlight selection");
+    bar.append(element("strong","Highlight selected text","picker-heading"));
     bar.hidden = true;
     document.body.append(bar);
     let chosen, sending = false;
@@ -411,8 +439,11 @@
       try {
         const row = await checked(table(highlights).upsert({...chosen,color,user_id:user.id,lesson_slug:page},
           {onConflict:"user_id,lesson_slug,start_offset,end_offset"}).select().single());
-        rows = [row,...rows.filter(r => r.id !== row.id)];
+        const existing = noteRows.findIndex(r => r.id === row.id);
+        if (existing >= 0) noteRows.splice(existing,1);
+        noteRows.unshift(row);
         paint();
+        showNotes(noteRows);
         close();
       } catch { feedback.textContent = "Save failed. Try again."; }
       finally { sending = false; }
@@ -427,18 +458,17 @@
     const cancel = button("×",close,"close-picker");
     cancel.setAttribute("aria-label","Close highlighter");
     bar.append(cancel,feedback);
-    bar.onpointerdown = event => event.preventDefault();
+    bar.onpointerdown = event => { if (event.target.closest("button")) event.preventDefault(); };
     document.addEventListener("keydown",e => { if (e.key === "Escape") close(); });
     function selection() {
       if (sending) return;
       const s = getSelection();
-      if (!s.rangeCount || s.isCollapsed) {
-        if (!bar.contains(document.activeElement)) bar.hidden = true;
-        return;
-      }
+      // Retain the captured range if the OS copy menu collapses the selection.
+      // The user can still use the bottom picker or dismiss it explicitly.
+      if (!s || !s.rangeCount || s.isCollapsed) return;
       const range = s.getRangeAt(0);
       if (!root.contains(range.commonAncestorContainer) || document.activeElement?.matches("input,textarea")) {
-        bar.hidden = true;
+        chosen = null; bar.hidden = true;
         return;
       }
       let start, end, passage = "";
@@ -451,19 +481,62 @@
         end = offset+b;
         passage += node.data.slice(a,b);
       }
-      if (!passage.trim()) { bar.hidden = true; return; }
+      if (!passage.trim()) { chosen = null; bar.hidden = true; return; }
       chosen = {start_offset:start,end_offset:end,passage};
       feedback.textContent = "";
       bar.hidden = false;
-      const rect = range.getBoundingClientRect();
-      const left = Math.max(6,Math.min(innerWidth-bar.offsetWidth-6,rect.left+(rect.width-bar.offsetWidth)/2));
-      bar.style.left = left+"px";
-      bar.style.top = Math.max(6,Math.min(innerHeight-bar.offsetHeight-8,
-        rect.top > bar.offsetHeight+24 ? rect.top-bar.offsetHeight-10 : rect.bottom+12))+"px";
+      // Docked to the bottom by CSS, away from the native selection menu.
     }
     document.addEventListener("selectionchange",selection);
-    window.addEventListener("resize",selection);
+
     selection();
+  }
+  function installGuestPrompt() {
+    const root = $("main.lesson");
+    if (!root) return;
+    const prompt = element("aside","","guest-signin-prompt");
+    prompt.setAttribute("role","region");
+    prompt.setAttribute("aria-label","Sign in to use workbook tools");
+    prompt.hidden = true;
+    const heading = element("strong","Sign in to continue","guest-prompt-heading");
+    const copy = element("p","", "guest-prompt-copy");
+    copy.setAttribute("role","status");
+    const actions = element("div","","guest-prompt-actions");
+    const signin = element("a","Sign in / Create account","button");
+    signin.href = "/welcome/login";
+    let lastSelection = "";
+    function dismiss() { prompt.hidden = true; }
+    actions.append(signin,button("Not now",dismiss,"button secondary"));
+    prompt.append(heading,copy,actions);
+    document.body.append(prompt);
+    function show(kind) {
+      copy.textContent = kind === "highlight" ? "Sign in to highlight text and save it in My Notes." : "Sign in to fill in the workbook exercises. You can continue reading without an account.";
+      prompt.hidden = false;
+    }
+    const fieldSelector = "input[data-answer],textarea[data-answer],select[data-answer]";
+    for (const f of root.querySelectorAll(fieldSelector)) {
+      if (f.matches("input,textarea")) f.readOnly = true;
+      // Keep fields focusable so keyboard and assistive technology users receive the same prompt.
+      f.setAttribute("aria-describedby","guest-prompt-description");
+      f.addEventListener("pointerdown",e=>{e.preventDefault();show("type");});
+      f.addEventListener("focus",()=>show("type"));
+      f.addEventListener("keydown",e=>{if(e.key !== "Tab" && e.key !== "Escape"){e.preventDefault();show("type");}});
+      f.addEventListener("beforeinput",e=>{e.preventDefault();show("type");});
+      if(f.matches("select")){
+        const original=f.value;
+        f.addEventListener("change",()=>{f.value=original;show("type");});
+      }
+    }
+    copy.id = "guest-prompt-description";
+    document.addEventListener("selectionchange",()=>{
+      const selection = getSelection();
+      if (!selection || selection.isCollapsed || !selection.rangeCount) {lastSelection="";return;}
+      const range = selection.getRangeAt(0);
+      if (!root.contains(range.commonAncestorContainer) || document.activeElement?.matches(fieldSelector)) return;
+      const selected = selection.toString().trim();
+      if (selected && selected !== lastSelection) {lastSelection=selected;show("highlight");}
+    });
+    document.addEventListener("keydown",e=>{if(e.key==="Escape")dismiss();});
   }
   function openSection() {
     const section = document.getElementById(location.hash.slice(1));
@@ -492,13 +565,13 @@
     if (dashboard) $("#progress-count").textContent = "Progress unavailable";
   });
   if (user) {
-    if (dashboard) notes.textContent = "Loading highlights…";
+    if (notes) notes.textContent = "Loading highlights…";
     try {
-      const rows = await loadNotes();
-      if (dashboard) showNotes(rows);
-      else annotate(rows);
+      noteRows = await loadNotes();
+      showNotes(noteRows);
+      if (!dashboard) annotate();
     } catch {
       (notes || message).textContent = "Could not load highlights. Reload to try again.";
     }
-  }
+  } else installGuestPrompt();
 })();

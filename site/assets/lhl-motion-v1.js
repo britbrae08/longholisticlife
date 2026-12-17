@@ -44,10 +44,17 @@
   function dashboard(){
     const native=$("#progress-meter");if(!native)return;
     const visual=document.createElement("div");visual.className="lhl-progress-visual";visual.setAttribute("aria-hidden","true");const fill=document.createElement("div");fill.className="lhl-progress-fill";visual.append(fill);native.after(visual);native.classList.add("lhl-native-progress-hidden");
-    const target=Math.max(0,Math.min(1,native.value/(native.max||11)));
-    if(motion())requestAnimationFrame(()=>requestAnimationFrame(()=>fill.style.setProperty("--lhl-progress",String(target))));else fill.style.setProperty("--lhl-progress",String(target));
-    if(native.value===native.max&&native.max>0){const milestone=document.createElement("div");milestone.className="lhl-milestone";const strong=document.createElement("strong");strong.textContent="Eleven foundations. Meaningful progress.";const p=document.createElement("span");p.textContent="Celebrate your journey and choose the next rhythm you want to carry forward.";milestone.append(strong,p);visual.after(milestone);try{const k="lhl-workbook-v1:milestone-celebrated";if(!localStorage.getItem(k)){pulse(milestone);localStorage.setItem(k,"1")}}catch{}}
-    for(const card of $$(".tile.done")){const mark=$(".status",card);if(mark)mark.setAttribute("aria-label","Unit completed");}
+    let milestone=null;
+    function update(){
+      const target=Math.max(0,Math.min(1,native.value/(native.max||11)));
+      fill.style.setProperty("--lhl-progress",String(target));
+      if(native.value===native.max&&native.max>0){
+        if(!milestone){milestone=document.createElement("div");milestone.className="lhl-milestone";const strong=document.createElement("strong");strong.textContent="Eleven foundations. Meaningful progress.";const p=document.createElement("span");p.textContent="Celebrate your journey and choose the next rhythm you want to carry forward.";milestone.append(strong,p);visual.after(milestone);try{const k="lhl-workbook-v1:milestone-celebrated";if(!localStorage.getItem(k)){pulse(milestone);localStorage.setItem(k,"1")}}catch{}}
+      }else if(milestone){milestone.remove();milestone=null;}
+      for(const card of $$(".tile[data-unit]")){const mark=$(".status",card);if(mark){if(card.classList.contains("done"))mark.setAttribute("aria-label","Unit completed");else mark.removeAttribute("aria-label");}}
+    }
+    if("MutationObserver" in window)new MutationObserver(update).observe(native,{attributes:true,attributeFilter:["value","max"]});
+    if(motion())requestAnimationFrame(()=>requestAnimationFrame(update));else update();
   }
   // Preserve native details semantics and existing hash / expand-all behavior.
   // Only individual pointer or keyboard toggles animate height; programmatic toggles remain immediate.

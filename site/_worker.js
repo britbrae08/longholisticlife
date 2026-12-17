@@ -644,17 +644,18 @@ export default {
       // Reading the small static HTML asset also permits a safe fallback if rewriting fails.
       const workbookHtml = (await asset.text()).replace("<p class=\"muted\">For educational purposes only. This workbook does not replace advice or care from your qualified professionals. <a href=\"/welcome/workbook/copyright-and-disclaimer\">Read the full disclaimer.</a></p>", "")
         .replace(/<script defer src="\/assets\/workbook(?:-auth)?-v1\.js"><\/script>/,
-          '<link rel="stylesheet" href="/assets/workbook-account.css?v=3"><script defer src="/assets/workbook-account.js?v=3"></script>');
+          '<link rel="stylesheet" href="/assets/workbook-account.css?v=4"><script defer src="/assets/workbook-account.js?v=4"></script>');
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
       headers.delete("ETag");
       const workbookResponse = new Response(workbookHtml, {status:200,headers});
       return new HTMLRewriter()
-        .on("head", {element(element){element.append('<link rel="stylesheet" href="/assets/workbook-auth-v2.css"><link rel="stylesheet" href="/assets/lhl-motion-v1.css"><script defer src="/assets/lhl-motion-v1.js"></script>',{html:true});}})
+        .on("head", {element(element){element.append('<link rel="stylesheet" href="/assets/workbook-auth-v2.css"><link rel="stylesheet" href="/assets/lhl-motion-v1.css"><script defer src="/assets/lhl-motion-v1.js?v=2"></script>',{html:true});}})
         .on('header.top nav', {element(element){element.setInnerContent("<details class=\"workbook-menu\"><summary aria-label=\"Navigation menu\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg><span>Menu</span></summary><div class=\"workbook-menu-panel\"><a href=\"/welcome/login\">Login</a><a href=\"/welcome\">Dashboard</a><a href=\"https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany\" target=\"_blank\" rel=\"noopener noreferrer\">Book a Call <span aria-hidden=\"true\">↗</span></a></div></details>",{html:true});}})
         .on('aside.privacy[aria-label="Response privacy"]', {element(element){element.remove();}})
         .on('main.lesson details.lesson-nav', {element(element){element.remove();}})
         .on('main.lesson > div.controls', {element(element){element.remove();}})
+        .on('footer.foot', {element(element){if(page !== "login") element.prepend("<div class=\"shell workbook-notes-shell\"><details id=\"my-notes\" class=\"workbook-notes\"><summary><span class=\"notes-icon\" aria-hidden=\"true\">✎</span><span class=\"notes-heading\"><strong>My Notes</strong><small>Saved highlights from your workbook</small></span><span class=\"notes-chevron\" aria-hidden=\"true\"></span></summary><div id=\"notes-list\"><p><a href=\"/welcome/login\">Sign in</a> to save and revisit your highlighted passages.</p></div></details></div>",{html:true});}})
         .transform(workbookResponse);
     }
 
