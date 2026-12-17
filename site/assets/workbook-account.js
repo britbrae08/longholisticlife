@@ -31,7 +31,26 @@
   if (complete) complete.disabled = true;
   if (dashboard) $("#progress-count").textContent = "Loading progress…";
 
+  // Capture callbacks before the SDK can consume or strip parameters.
+  const callbackParams = new URLSearchParams(login ? location.search : "");
+  const hashParams = new URLSearchParams(login ? location.hash.slice(1) : "");
+  const callbackCode = callbackParams.get("code");
+  const tokenHash = callbackParams.get("token_hash");
+  const callbackError = callbackParams.get("error_code") || hashParams.get("error_code") ||
+    callbackParams.get("error") || hashParams.get("error") ||
+    callbackParams.get("error_description") || hashParams.get("error_description");
+  const hasCallback = !!(callbackCode || tokenHash || callbackError || hashParams.has("access_token"));
+  let verificationMessage = "";
   let client, user, leaving = false;
+  if (login && hasCallback) history.replaceState(null,"","/welcome/login");
+  function authMessage(error) {
+    const code = String(error?.code || error?.name || error || "").toLowerCase();
+    if (/expired|otp_expired/.test(code)) return "This sign-in link or code has expired or already been used. Request a new one.";
+    if (/pkce|verifier|flow_state|bad_code/.test(code)) return "This link was opened in a different browser, or the sign-in attempt expired. Request a new link in this browser, or enter the email code if provided.";
+    if (/rate_limit|over_email_send|429/.test(code)) return "Too many sign-in requests. Please try again later.";
+    if (/access_denied/.test(code)) return "Sign-in was canceled or denied. Please try again.";
+    return "We couldn't verify your sign-in. Request a fresh link or try signing in with Google.";
+  }
   const table = name => client.from(name);
   const own = name => table(name).select("*").eq("user_id",user.id);
   async function checked(query) {
@@ -63,8 +82,21 @@
     const lib = await sdk();
     client = lib.createClient(config.url,config.publishableKey,{auth:{
       flowType:"pkce",persistSession:true,autoRefreshToken:true,
-      detectSessionInUrl:login,storageKey:"lhl-workbook-auth-v1"
+      detectSessionInUrl:false,storageKey:"lhl-workbook-auth-v1"
     }});
+    if (login && hasCallback) {
+      if (callbackError) verificationMessage = authMessage(callbackError);
+      else if (callbackCode) {
+        try {
+          const flowId = callbackParams.get("sb_flow_id");
+          const result = await checked(client.auth.exchangeCodeForSession(callbackCode, flowId ? {flowId} : undefined));
+          if (result?.session) { location.replace("/welcome"); return; }
+          verificationMessage = authMessage();
+        } catch (error) { verificationMessage = authMessage(error); }
+      } else if (hashParams.has("access_token")) {
+        verificationMessage = "This older sign-in link is not supported. Request a fresh link or use your email code.";
+      }
+    }
     const {data,error} = await client.auth.getSession();
     if (error) throw error;
     user = data.session?.user;
@@ -97,25 +129,59 @@
     }
   }
   function showLogin() {
-    const params = new URLSearchParams(location.search);
-    const callback = params.has("code") || params.has("error") || params.has("error_description");
-    if (callback) history.replaceState(null,"","/welcome/login");
     const status = $("#auth-status");
+    // A deliberate click prevents automatic link previews from redeeming email tokens.
+    if (tokenHash && !callbackError) {
+      status.hidden = false;
+      status.textContent = "Your email link is ready. Confirm to sign in.";
+      const verify = button("Confirm sign-in",async () => {
+        verify.disabled = true;
+        try {
+          const result = await checked(client.auth.verifyOtp({token_hash:tokenHash,type:"email"}));
+          if (!result?.session) throw Error("No session");
+          location.replace("/welcome");
+        } catch (error) {
+          status.textContent = authMessage(error);
+          verify.remove();
+        }
+      },"button auth-button");
+      status.after(verify);
+      return;
+    }
     if (user) {
-      if (callback) return location.replace("/welcome");
+      if (!verificationMessage && hasCallback) return location.replace("/welcome");
       $("#auth-title").textContent = "My Account";
       document.title = "My Account | NEW CREATION Workbook";
       for (const n of document.querySelectorAll(".auth-lead,#auth-methods,.auth-card > .auth-small,.auth-card > .auth-back,#auth-status")) n.hidden = true;
       $("#auth-account").hidden = false;
       $("#account-email").textContent = user.email;
       $("#sign-out").onclick = signOut;
+      if (verificationMessage) { status.hidden = false; status.textContent = verificationMessage; }
       return;
     }
-    status.textContent = callback ? "The link could not be verified. Please request a new one." : "";
-    status.hidden = !callback;
+    status.textContent = verificationMessage;
+    status.hidden = !verificationMessage;
     const email = $("#auth-email");
     const google = $("#google-login");
-    const busy = value => { email.disabled = google.disabled = $("#email-submit").disabled = value; };
+    const codeForm = $("#email-code-form");
+    const codeInput = $("#auth-code");
+    const codeDetails = $("#email-code-details");
+    const codeSubmit = $("#verify-code");
+    const busy = value => { email.disabled = google.disabled = $("#email-submit").disabled = codeInput.disabled = codeSubmit.disabled = value; };
+    if (verificationMessage) codeDetails.open = true;
+    codeForm.onsubmit = async event => {
+      event.preventDefault();
+      if (!email.reportValidity()) return;
+      const token = codeInput.value.trim();
+      if (!/^\d{6,10}$/.test(token)) { status.hidden = false; status.textContent = "Enter the numeric code from your email."; return; }
+      busy(true); status.hidden = false; status.textContent = "Verifying your code…";
+      try {
+        const result = await checked(client.auth.verifyOtp({email:email.value.trim(),token,type:"email"}));
+        if (!result?.session) throw Error("No session");
+        location.replace("/welcome");
+      } catch (error) { status.textContent = authMessage(error); }
+      finally { busy(false); }
+    };
     busy(false);
     async function start(provider) {
       busy(true);
@@ -126,9 +192,10 @@
         if (provider) await checked(client.auth.signInWithOAuth({provider:"google",options:{redirectTo}}));
         else {
           await checked(client.auth.signInWithOtp({email:email.value.trim(), options:{emailRedirectTo:redirectTo,shouldCreateUser:true}}));
-          status.textContent = "Check your inbox and open the link in this browser.";
+          status.textContent = "Check your inbox. Open the sign-in link in this browser or enter the code below if your email includes one.";
+          codeDetails.open = true;
         }
-      } catch { status.textContent = "Could not start sign-in. Please try again later."; }
+      } catch (error) { status.textContent = authMessage(error); }
       finally { busy(false); }
     }
     google.onclick = () => start(true);

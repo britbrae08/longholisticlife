@@ -19,3 +19,5 @@
 .ink-green{background-color:#adeaaa} ::highlight(lhl-green){background-color:#adeaaa;color:#203329}
 .ink-cyan{background-color:#98eff6} ::highlight(lhl-cyan){background-color:#98eff6;color:#203329}
 .ink-pink{background-color:#ffb7d9} ::highlight(lhl-pink){background-color:#ffb7d9;color:#203329}
+
+.email-code-details{margin-top:18px;border-top:1px solid var(--stone);padding-top:16px}.email-code-details summary{cursor:pointer;font-weight:650;color:var(--green)}.email-code-details form{margin-top:14px}.auth-message + .auth-button{margin-bottom:16px}
