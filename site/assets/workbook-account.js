@@ -125,7 +125,7 @@
     if (user && link) link.textContent = "My Account";
     if (user) {
       const shortcut = element("a","My Notes");
-      shortcut.href = "#my-notes";
+      shortcut.href = notesPanel ? "#my-notes" : "/welcome#my-notes";
       panel.append(shortcut,button("Sign Out",signOut,"workbook-exit"));
       shortcut.onclick = () => {
         panel.closest("details").open = false;
