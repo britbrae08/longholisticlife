@@ -1,0 +1,111 @@
+(() => {
+  "use strict";
+  const map = document.querySelector(".journey-map");
+  const main = document.querySelector("main.lesson");
+  if (!map || !main) return;
+  const stops = Array.from(main.querySelectorAll(":scope > details.accordion"));
+  const links = Array.from(map.querySelectorAll(".journey-link"));
+  const markers = links.map(link=>link.querySelector(".journey-marker"));
+  const route = map.querySelector(".journey-route");
+  const status = map.querySelector(".journey-current");
+  if (!route || !status || !stops.length || stops.length !== links.length || markers.some(marker=>!marker)) return;
+  let current = null;
+  const scrollTo = (target, focus) => {
+    if (focus) focus.focus({preventScroll:true});
+    target.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  };
+  const sync = (active) => {
+    current = active;
+    links.forEach((link,i) => {
+      if (stops[i] === active) link.setAttribute("aria-current","step");
+      else link.removeAttribute("aria-current");
+    });
+    status.textContent = active ? "Stop " + (stops.indexOf(active)+1) + " of " + stops.length : "Choose a stop";
+  };
+  const activate = (active) => {
+    active.open = true;
+    stops.forEach(stop => { if (stop !== active) stop.open = false; });
+    sync(active);
+  };
+  const select = (stop, move) => {
+    activate(stop);
+    if (move) {
+      const hash = "#" + stop.id;
+      if (location.hash !== hash) history.pushState(null,"",hash);
+      scrollTo(stop,stop.querySelector("summary"));
+    }
+  };
+  const backToMap = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const hash = "#" + map.id;
+    if (location.hash !== hash) history.pushState(null,"",hash);
+    scrollTo(map,current ? links[stops.indexOf(current)] : links[0]);
+  };
+  stops.forEach((stop,i) => {
+    const nav = document.createElement("nav");
+    nav.className = "journey-step-nav";
+    nav.setAttribute("aria-label","Journey navigation");
+    const back = document.createElement("a");
+    back.href = "#"+map.id;
+    back.className = "button secondary";
+    back.textContent = "↑ Back to map";
+    back.addEventListener("click",backToMap);
+    nav.append(back);
+    stop.append(nav);
+    links[i].addEventListener("click",event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      select(stop,true);
+    });
+  });
+  // Saved highlights still reference exactly the same lesson text and element IDs.
+  // Opening a passage from My Notes selects its associated stop.
+  const observer = new MutationObserver(records=>{
+    const opened = records.map(record=>record.target).filter(stop=>stop.open);
+    const active = opened[opened.length-1];
+    if (active && active !== current) activate(active);
+    else if (current && !current.open) sync(stops.find(stop=>stop.open)||null);
+  });
+  stops.forEach(stop=>observer.observe(stop,{attributes:true,attributeFilter:["open"]}));
+  const fromHash = () => {
+    const target = stops.find(stop=>"#"+stop.id===location.hash);
+    if (target) {
+      activate(target);
+      requestAnimationFrame(()=>target.scrollIntoView({block:"start"}));
+    }
+  };
+  window.addEventListener("hashchange",fromHash);
+  window.addEventListener("popstate",fromHash);
+  activate(stops.find(stop=>"#"+stop.id===location.hash)||stops[0]);
+  main.classList.add("journey-enhanced");
+  map.hidden = false;
+
+  // Lay the trail underneath all stop markers using their actual responsive positions.
+  const legs = markers.slice(1).map(()=>{
+    const leg = document.createElement("span");
+    leg.className = "journey-leg";
+    route.append(leg);
+    return leg;
+  });
+  function draw() {
+    const area = route.getBoundingClientRect();
+    const points = markers.map(marker=>{
+      const rect = marker.getBoundingClientRect();
+      return [rect.left-area.left+rect.width/2,rect.top-area.top+rect.height/2];
+    });
+    legs.forEach((leg,index)=>{
+      const [x,y] = points[index], [nextX,nextY] = points[index+1];
+      const dx = nextX-x, dy = nextY-y;
+      leg.style.left = x+"px";
+      leg.style.top = (y-2)+"px";
+      leg.style.width = Math.hypot(dx,dy)+"px";
+      leg.style.transform = "rotate("+Math.atan2(dy,dx)+"rad)";
+    });
+  }
+  draw();
+  if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(map.querySelector(".journey-board"));
+  else window.addEventListener("resize",draw);
+  if (document.fonts) document.fonts.ready.then(draw);
+  if(stops.some(stop=>"#"+stop.id===location.hash)) fromHash();
+})();
