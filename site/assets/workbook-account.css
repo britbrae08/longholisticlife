@@ -21,3 +21,10 @@
 .ink-pink{background-color:#ffb7d9} ::highlight(lhl-pink){background-color:#ffb7d9;color:#203329}
 
 .email-code-details{margin-top:18px;border-top:1px solid var(--stone);padding-top:16px}.email-code-details summary{cursor:pointer;font-weight:650;color:var(--green)}.email-code-details form{margin-top:14px}.auth-message + .auth-button{margin-bottom:16px}
+
+/* Distinct, high-contrast email-delivery confirmation; only after a successful request. */
+.auth-card #auth-status.auth-email-sent{display:block;background:#33483B;color:#F7F4EE;border:2px solid #C79B4A;border-radius:18px;padding:20px clamp(16px,4vw,24px);margin:22px 0;box-shadow:0 5px 18px #33483b26;font-size:1rem;line-height:1.6;scroll-margin:24px}
+.auth-email-sent .email-sent-heading{display:flex;align-items:center;gap:10px;font-size:clamp(1.35rem,5vw,1.65rem);font-weight:750;line-height:1.25;margin-bottom:12px;color:#F7F4EE}
+.auth-email-sent .email-sent-heading::before{content:"\2713";display:inline-grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:#E2E9DF;color:#33483B;font-size:19px;font-weight:700}
+.auth-email-sent .email-sent-instructions,.auth-email-sent .email-sent-hint{display:block;color:#F7F4EE}
+.auth-email-sent .email-sent-hint{border-top:1px solid #98A993;padding-top:12px;margin-top:14px;font-size:.9rem;line-height:1.5}

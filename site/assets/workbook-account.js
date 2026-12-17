@@ -130,6 +130,19 @@
   }
   function showLogin() {
     const status = $("#auth-status");
+    function clearSentStyle() { status.classList.remove("auth-email-sent"); }
+    function showEmailSent() {
+      const heading = element("strong","Check your inbox!","email-sent-heading");
+      const instructions = element("span","Open your sign-in link in this browser, or enter the verification code below if your email includes one.","email-sent-instructions");
+      const hint = element("span","Can't find the email? Check your spam or junk folder.","email-sent-hint");
+      status.classList.add("auth-email-sent");
+      status.hidden = false;
+      status.replaceChildren(heading,instructions,hint);
+      const rect = status.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        status.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+      }
+    }
     // A deliberate click prevents automatic link previews from redeeming email tokens.
     if (tokenHash && !callbackError) {
       status.hidden = false;
@@ -172,6 +185,7 @@
     codeForm.onsubmit = async event => {
       event.preventDefault();
       if (!email.reportValidity()) return;
+      clearSentStyle();
       const token = codeInput.value.trim();
       if (!/^\d{6,10}$/.test(token)) { status.hidden = false; status.textContent = "Enter the numeric code from your email."; return; }
       busy(true); status.hidden = false; status.textContent = "Verifying your code…";
@@ -184,6 +198,7 @@
     };
     busy(false);
     async function start(provider) {
+      clearSentStyle();
       busy(true);
       status.hidden = false;
       status.textContent = provider ? "Opening Google…" : "Sending your sign-in link…";
@@ -192,8 +207,8 @@
         if (provider) await checked(client.auth.signInWithOAuth({provider:"google",options:{redirectTo}}));
         else {
           await checked(client.auth.signInWithOtp({email:email.value.trim(), options:{emailRedirectTo:redirectTo,shouldCreateUser:true}}));
-          status.textContent = "Check your inbox. Open the sign-in link in this browser or enter the code below if your email includes one.";
           codeDetails.open = true;
+          showEmailSent();
         }
       } catch (error) { status.textContent = authMessage(error); }
       finally { busy(false); }
