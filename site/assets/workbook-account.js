@@ -43,13 +43,14 @@
     callbackParams.get("error_description") || hashParams.get("error_description");
   const hasCallback = !!(callbackCode || tokenHash || callbackError || hashParams.has("access_token"));
   let verificationMessage = "";
-  let client, user, leaving = false;
+  let client, user, leaving = false, redirecting = false;
   if (login && hasCallback) history.replaceState(null,"","/welcome/login");
   function authMessage(error) {
     const code = String(error?.code || error?.name || error || "").toLowerCase();
     if (/expired|otp_expired/.test(code)) return "This sign-in link or code has expired or already been used. Request a new one.";
     if (/pkce|verifier|flow_state|bad_code/.test(code)) return "This link was opened in a different browser, or the sign-in attempt expired. Request a new link in this browser, or enter the email code if provided.";
-    if (/rate_limit|over_email_send|429/.test(code)) return "Too many sign-in requests. Please try again later.";
+    if (/over_email_send_rate_limit/.test(code)) return "The email delivery service has reached its sending limit. If you already received a sign-in email, use its latest link or code. Otherwise, try again once email delivery is available.";
+    if (/over_request_rate_limit|rate_limit|429/.test(code) || error?.status === 429) return "Please allow at least 60 seconds between email requests. Use the most recent email you received, or try again shortly.";
     if (/access_denied/.test(code)) return "Sign-in was canceled or denied. Please try again.";
     return "We couldn't verify your sign-in. Request a fresh link or try signing in with Google.";
   }
@@ -92,7 +93,7 @@
         try {
           const flowId = callbackParams.get("sb_flow_id");
           const result = await checked(client.auth.exchangeCodeForSession(callbackCode, flowId ? {flowId} : undefined));
-          if (result?.session) { location.replace("/welcome"); return; }
+          if (result?.session) { user = result.session.user; redirecting = true; location.replace("/welcome"); return; }
           verificationMessage = authMessage();
         } catch (error) { verificationMessage = authMessage(error); }
       } else if (hashParams.has("access_token")) {
@@ -102,10 +103,15 @@
     const {data,error} = await client.auth.getSession();
     if (error) throw error;
     user = data.session?.user;
+    // Refreshing an access token does not require a new login or a page reload.
+    // Let Supabase maintain its persistent session and only reload on a real account change.
     client.auth.onAuthStateChange((event,session) => {
-      if (leaving || event === "INITIAL_SESSION" || session?.user.id === user?.id) return;
-      if (login && session) location.replace("/welcome");
-      else location.reload();
+      if (leaving || redirecting || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return;
+      if (session?.user?.id === user?.id) return;
+      if (event === "SIGNED_OUT" || (session?.user && session.user.id !== user?.id)) {
+        if (login && session) location.replace("/welcome");
+        else location.reload();
+      }
     });
   }
   async function signOut() {
@@ -149,7 +155,7 @@
       }
     }
     // A deliberate click prevents automatic link previews from redeeming email tokens.
-    if (tokenHash && !callbackError) {
+    if (tokenHash && !callbackError && !user) {
       status.hidden = false;
       status.textContent = "Your email link is ready. Confirm to sign in.";
       const verify = button("Confirm sign-in",async () => {
@@ -161,6 +167,10 @@
         } catch (error) {
           status.textContent = authMessage(error);
           verify.remove();
+          // An expired confirmation must not leave the email controls disabled.
+          const retry = element("a","Request a new sign-in link","button secondary auth-button");
+          retry.href = "/welcome/login";
+          status.after(retry);
         }
       },"button auth-button");
       status.after(verify);
@@ -185,11 +195,12 @@
     const codeInput = $("#auth-code");
     const codeDetails = $("#email-code-details");
     const codeSubmit = $("#verify-code");
-    const busy = value => { email.disabled = google.disabled = $("#email-submit").disabled = codeInput.disabled = codeSubmit.disabled = value; };
+    let submitting = false;
+    const busy = value => { submitting = value; email.disabled = google.disabled = $("#email-submit").disabled = codeInput.disabled = codeSubmit.disabled = value; };
     if (verificationMessage) codeDetails.open = true;
     codeForm.onsubmit = async event => {
       event.preventDefault();
-      if (!email.reportValidity()) return;
+      if (submitting || !email.reportValidity()) return;
       clearSentStyle();
       const token = codeInput.value.trim();
       if (!/^\d{6,10}$/.test(token)) { status.hidden = false; status.textContent = "Enter the numeric code from your email."; return; }
@@ -203,6 +214,7 @@
     };
     busy(false);
     async function start(provider) {
+      if (submitting) return;
       clearSentStyle();
       busy(true);
       status.hidden = false;
@@ -547,12 +559,22 @@
   window.addEventListener("pageshow",event => { if (event.persisted) location.reload(); });
   try { await connect(); }
   catch {
+    // A temporary network or auth service error is not a sign-out.
+    // Do not fall back to guest progress, guest prompts, or a new sign-in request.
     if (login) {
-      $("#auth-status").textContent = "Sign-in is temporarily unavailable. Please try again.";
-      return;
+      const status = $("#auth-status");
+      status.hidden = false;
+      status.textContent = "We couldn't check your existing sign-in. Reconnect and retry; you do not need to request another email yet.";
+      status.after(button("Retry connection",()=>location.reload(),"button auth-button"));
+    } else {
+      message.textContent = "We couldn't check your account connection. Your saved progress is unchanged.";
+      message.append(" ",button("Retry connection",()=>location.reload()));
+      if (dashboard) $("#progress-count").textContent = "Reconnecting to your progress";
+      if (notes) notes.textContent = "Reconnect to view your saved highlights.";
     }
-    message.textContent = "Account unavailable. Check your connection and reload to sync.";
+    return;
   }
+  if (redirecting) return;
   accountMenu();
   if (dashboard && !user && client) {
     const invite = element("a","Sign in to save progress across devices");
