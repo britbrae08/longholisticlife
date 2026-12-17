@@ -1,0 +1,21 @@
+.auth-card [hidden],.highlight-bar[hidden],.workbook-status:empty,.picker-feedback:empty{display:none!important}
+.workbook-menu-panel .workbook-exit{display:block;background:none;border:0;padding:12px 14px;text-align:left;width:100%;font-size:16px;border-radius:10px}
+.workbook-exit:hover{background:var(--cream)}
+.workbook-status,.highlight-tip,.import-progress{font-size:.94rem;color:var(--green);margin:12px auto;max-width:1100px}
+#my-notes{margin:38px 0 24px;scroll-margin-top:90px}
+#notes-list{display:grid;gap:14px;min-width:0}
+.note-card,.import-progress{border:1px solid var(--lightstone);border-radius:18px;padding:clamp(16px,3vw,26px);background:white;overflow-wrap:anywhere}
+.note-card a{font-weight:650}
+.note-card mark{color:var(--ink);padding:2px 0}
+.note-action{background:none;border:none;text-decoration:underline;text-underline-offset:3px;padding:4px 8px;color:var(--green);font-size:.93rem}
+.note-card .note-action{padding-left:0}
+.highlight-bar{position:fixed;z-index:9999;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;background:white;padding:9px;max-width:calc(100vw - 12px);border:1px solid var(--stone);box-shadow:0 6px 24px #26382e38;border-radius:24px;user-select:none}
+.swatch,.close-picker{padding:0;width:clamp(34px,11vw,42px);height:clamp(34px,11vw,42px);border-radius:50%;border:1px solid #33483b47}
+.close-picker{background:var(--cream);font-size:22px;line-height:1}
+.swatch:hover{outline:2px solid var(--green)}
+.picker-feedback{width:100%;text-align:center;font-size:14px}
+.ink-yellow{background-color:#ffeb83} ::highlight(lhl-yellow){background-color:#ffeb83;color:#203329}
+.ink-orange{background-color:#ffbf80} ::highlight(lhl-orange){background-color:#ffbf80;color:#203329}
+.ink-green{background-color:#adeaaa} ::highlight(lhl-green){background-color:#adeaaa;color:#203329}
+.ink-cyan{background-color:#98eff6} ::highlight(lhl-cyan){background-color:#98eff6;color:#203329}
+.ink-pink{background-color:#ffb7d9} ::highlight(lhl-pink){background-color:#ffb7d9;color:#203329}

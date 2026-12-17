@@ -642,7 +642,9 @@ export default {
       headers.delete("Location");
       // Remove the exact repeated notice without an unsupported sibling selector.
       // Reading the small static HTML asset also permits a safe fallback if rewriting fails.
-      const workbookHtml = (await asset.text()).replace("<p class=\"muted\">For educational purposes only. This workbook does not replace advice or care from your qualified professionals. <a href=\"/welcome/workbook/copyright-and-disclaimer\">Read the full disclaimer.</a></p>", "");
+      const workbookHtml = (await asset.text()).replace("<p class=\"muted\">For educational purposes only. This workbook does not replace advice or care from your qualified professionals. <a href=\"/welcome/workbook/copyright-and-disclaimer\">Read the full disclaimer.</a></p>", "")
+        .replace(/<script defer src="\/assets\/workbook(?:-auth)?-v1\.js"><\/script>/,
+          '<link rel="stylesheet" href="/assets/workbook-account.css"><script defer src="/assets/workbook-account.js"></script>');
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
       headers.delete("ETag");
