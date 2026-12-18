@@ -62,3 +62,156 @@ body[data-page="unit-08-trust-in-god"] .journey-enhanced .accordion[open] summar
 body[data-page="unit-09-interpersonal-relationships"] .journey-enhanced .accordion[open] summary{background:#E8C7C8}
 body[data-page="unit-10-outlook"] .journey-enhanced .accordion[open] summary{background:#E6D6B2}
 body[data-page="unit-11-new-rhythms"] .journey-enhanced .accordion[open] summary{background:#EEE7DF}
+
+
+/* Dimensional journey board: a beveled surface, raised terrain, paths and tokens.
+   Keep grid coordinates and link targets unchanged, including on small screens. */
+.journey-map{
+  --surface-light:color-mix(in srgb,var(--base) 58%,#F7F4EE);
+  --surface-dark:color-mix(in srgb,var(--edge) 65%,#33483B);
+  --token-edge:color-mix(in srgb,var(--marker) 70%,#33483B);
+  --path-side:color-mix(in srgb,var(--edge) 68%,#33483B);
+  background:
+    linear-gradient(145deg,#F7F4EE7a 0%,transparent 34%,#33483B0c 100%),
+    radial-gradient(ellipse at var(--p1),var(--land-a) 0 14%,transparent 44%),
+    radial-gradient(ellipse at var(--p2),var(--land-b) 0 8%,transparent 40%),
+    radial-gradient(ellipse at 54% 50%,#F7F4EEb5 0 28%,transparent 68%),
+    var(--base);
+  border-color:var(--edge);
+  box-shadow:inset 0 2px 0 #F7F4EEcc,inset 0 -5px 10px #33483B12,
+    0 6px 0 color-mix(in srgb,var(--edge) 67%,#EEE7DF),0 13px 25px #33483B1e;
+  padding-bottom:24px;
+}
+.journey-map:before,.journey-map:after{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--land-b) 42%,#F7F4EE) 0%,color-mix(in srgb,var(--land-a) 55%,var(--base)) 55%,color-mix(in srgb,var(--land-a) 72%,var(--edge)) 100%);
+  border-color:color-mix(in srgb,var(--edge) 65%,transparent);
+  box-shadow:inset 0 2px 0 #F7F4EE85,inset 0 -12px 20px #33483B12,
+    0 8px 0 color-mix(in srgb,var(--edge) 40%,var(--base)),
+    0 15px 23px #33483B18,
+    0 0 0 18px color-mix(in srgb,var(--land-a) 20%,transparent),
+    0 0 0 36px color-mix(in srgb,var(--land-a) 10%,transparent);
+}
+.journey-map[data-motif="sun"]:after{
+  background:radial-gradient(circle at 35% 35%,#F7F4EE,#E6D6B2 58%,#C79B4A);
+  box-shadow:inset 0 3px 0 #F7F4EEa6,inset 0 -10px 18px #C79B4A66,0 9px 0 #C79B4A55,0 18px 28px #33483B22,0 0 0 18px #E6D6B265,0 0 0 40px #E6D6B240,0 0 0 64px #E6D6B222;
+}
+.journey-map[data-motif="rings"]:before{
+  background:radial-gradient(circle at 35% 25%,#F7F4EE80,#E8C7C8 50%,#B76E7970 100%);
+  box-shadow:inset 0 3px 0 #F7F4EE88,inset 0 -10px 16px #B76E7944,0 8px 0 #B76E7940,0 16px 24px #33483B1a,0 0 0 18px #E8C7C88a,0 0 0 38px #B76E7925;
+}
+.journey-map[data-motif="moon"]:after{
+  background:linear-gradient(145deg,#F7F4EE,#E6D6B2 60%,#E8C7C8);
+  box-shadow:inset 0 3px 0 #F7F4EEdd,inset 0 -10px 16px #B76E7920,-15px 20px 0 #F7F4EE90,0 8px 0 #E6D6B2a0,0 20px 25px #33483B16,0 0 0 25px #E6D6B230;
+}
+.journey-map[data-motif="switchback"]:before{
+  box-shadow:inset 0 3px 0 #F7F4EEaa,inset 0 -14px 24px #33483B15,0 9px 0 #C79B4A66,0 20px 30px #33483B20,0 0 0 16px #E6D6B260,0 0 0 34px #E6D6B230;
+}
+.journey-map[data-motif="cycle"]:before{
+  background:radial-gradient(circle at 35% 25%,#F7F4EEa6,#CDBDAF 62%,#98A99399);
+  box-shadow:inset 0 3px 0 #F7F4EEcc,inset 0 -12px 16px #33483B13,0 8px 0 #CDBDAF,0 18px 24px #33483B20,0 0 0 20px #E6D6B250,0 0 0 40px #98A99325;
+}
+.journey-board:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:16px;
+  background:repeating-linear-gradient(145deg,transparent 0 39px,#33483B0b 39px 40px,transparent 40px 70px),
+    repeating-linear-gradient(35deg,transparent 0 58px,#F7F4EE60 58px 59px,transparent 59px 101px);
+  opacity:.55;
+}
+.journey-current{
+  background:linear-gradient(150deg,#F7F4EE,var(--surface-light));
+  box-shadow:inset 0 1px 0 #F7F4EE,0 3px 0 color-mix(in srgb,var(--edge) 45%,var(--base)),0 5px 8px #33483B16;
+}
+/* A continuous raised trail lies underneath the original numbered stops. */
+.journey-leg{
+  border:0;height:4px;background:none;overflow:visible;isolation:isolate;
+}
+.journey-leg:before{
+  content:"";position:absolute;inset:-5px -1px;pointer-events:none;border-radius:12px;
+  background:linear-gradient(to bottom,color-mix(in srgb,var(--base) 42%,#F7F4EE),color-mix(in srgb,var(--land-b) 38%,#F7F4EE) 46%,color-mix(in srgb,var(--edge) 70%,#F7F4EE) 100%);
+  box-shadow:inset 0 1px 0 #F7F4EEcc,0 3px 0 color-mix(in srgb,var(--path-side) 63%,var(--base)),0 5px 8px #33483B24;
+}
+.journey-leg:after{
+  content:"";position:absolute;top:1px;left:0;right:0;height:0;border-top:3px var(--line) var(--trail);
+  border-radius:4px;pointer-events:none;
+}
+/* Raised, bevel-edged milestone pieces with a separate engraved title plate. */
+.journey-marker{
+  background:linear-gradient(150deg,#F7F4EE 0%,color-mix(in srgb,var(--surface-light) 66%,#F7F4EE) 58%,color-mix(in srgb,var(--edge) 30%,#F7F4EE) 100%);
+  border-color:var(--marker);
+  box-shadow:inset 0 2px 0 #FFFFFFde,inset 0 -4px 5px #33483B12,
+    0 5px 0 var(--token-edge),0 7px 0 color-mix(in srgb,var(--token-edge) 73%,#33483B),
+    0 11px 12px #33483B34;
+  text-shadow:0 1px 0 #F7F4EE80;
+  transform:none;
+}
+.journey-marker:before{
+  content:"";position:absolute;inset:2px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(120deg,transparent 28%,#FFFFFFba 47%,transparent 68%);
+  background-size:250% 100%;background-position:180% center;opacity:0;
+}
+.journey-label{
+  background:linear-gradient(155deg,#F7F4EE 5%,color-mix(in srgb,var(--base) 25%,#F7F4EE) 100%);
+  border-color:color-mix(in srgb,var(--edge) 70%,#F7F4EE);
+  box-shadow:inset 0 1px 0 #FFFFFFb0,0 3px 0 color-mix(in srgb,var(--edge) 42%,var(--base)),0 5px 8px #33483B1c;
+}
+.journey-link:hover .journey-marker{transform:none;background:linear-gradient(145deg,#F7F4EE,color-mix(in srgb,var(--base) 45%,#F7F4EE))}
+.journey-stop:last-child .journey-marker{
+  background:radial-gradient(circle at 32% 22%,#F7F4EE 0%,#E6D6B2 50%,#C79B4A 100%);
+  border-color:#C79B4A;
+  box-shadow:inset 0 2px 0 #F7F4EEdd,inset 0 -4px 7px #C79B4A55,0 5px 0 #C79B4A,0 7px 0 color-mix(in srgb,#C79B4A 70%,#33483B),0 11px 14px #33483B3d;
+}
+.journey-link[aria-current="step"] .journey-marker,
+.journey-stop:last-child .journey-link[aria-current="step"] .journey-marker{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--active) 78%,#98A993),var(--active) 64%);
+  color:#F7F4EE;border-color:var(--active);text-shadow:0 1px 1px #33483B;
+  box-shadow:inset 0 2px 0 #F7F4EE45,inset 0 -4px 5px #33483B70,
+    0 0 0 3px #F7F4EE,0 0 0 5px var(--accent),
+    0 7px 0 color-mix(in srgb,var(--active) 85%,#33483B),
+    0 11px 15px #33483B55;
+}
+.journey-link[aria-current="step"] .journey-label{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--active) 88%,#98A993),var(--active));
+  color:#F7F4EE;border-color:var(--active);
+  box-shadow:inset 0 1px 0 #F7F4EE35,0 3px 0 color-mix(in srgb,var(--active) 80%,#33483B),0 5px 10px #33483B2b;
+}
+.journey-link[aria-current="step"] .journey-marker:after{
+  content:"";position:absolute;inset:-5px;border:2px solid var(--accent);border-radius:inherit;pointer-events:none;opacity:0;
+}
+/* Motion is finite and avoids moving the measured route anchors on entry. */
+@keyframes lhl-journey-track-in{from{opacity:.15}to{opacity:1}}
+@keyframes lhl-journey-token-in{from{opacity:.32;filter:brightness(.96)}to{opacity:1;filter:brightness(1)}}
+@keyframes lhl-journey-glint{0%{opacity:0;background-position:180% center}25%{opacity:.65}100%{opacity:0;background-position:-80% center}}
+@keyframes lhl-journey-current-ring{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+@media(prefers-reduced-motion:no-preference){
+  .journey-leg{animation:lhl-journey-track-in .5s ease-out both;animation-delay:calc(var(--journey-order,0) * 85ms)}
+  .journey-stop{animation:lhl-journey-token-in .4s ease-out both;animation-delay:calc(var(--journey-order,0) * 85ms)}
+  .journey-marker,.journey-label{transition:transform .24s cubic-bezier(.22,.61,.36,1),box-shadow .24s ease,background .2s ease,color .2s ease}
+  .journey-link[aria-current="step"] .journey-marker:after{animation:lhl-journey-current-ring 1.25s ease-out 2}
+  .journey-link[aria-current="step"] .journey-marker:before{animation:lhl-journey-glint 1s ease-out .18s both}
+  .journey-link:active .journey-marker{transform:translateY(2px)}
+  @media(hover:hover) and (pointer:fine){
+    .journey-link:hover .journey-marker,.journey-link:focus-visible .journey-marker{transform:translateY(-4px)}
+    .journey-link:hover .journey-label,.journey-link:focus-visible .journey-label{transform:translateY(-2px)}
+    .journey-link:hover .journey-marker:before,.journey-link:focus-visible .journey-marker:before{animation:lhl-journey-glint .8s ease-out both}
+    .journey-link:active .journey-marker{transform:translateY(2px)}
+  }
+}
+.journey-stop:nth-child(1),.journey-leg:nth-child(1){--journey-order:0}
+.journey-stop:nth-child(2),.journey-leg:nth-child(2){--journey-order:1}
+.journey-stop:nth-child(3),.journey-leg:nth-child(3){--journey-order:2}
+.journey-stop:nth-child(4),.journey-leg:nth-child(4){--journey-order:3}
+.journey-stop:nth-child(5),.journey-leg:nth-child(5){--journey-order:4}
+.journey-stop:nth-child(6),.journey-leg:nth-child(6){--journey-order:5}
+.journey-stop:nth-child(7),.journey-leg:nth-child(7){--journey-order:6}
+.journey-stop:nth-child(8),.journey-leg:nth-child(8){--journey-order:7}
+.journey-stop:nth-child(9),.journey-leg:nth-child(9){--journey-order:8}
+.journey-stop:nth-child(10),.journey-leg:nth-child(10){--journey-order:9}
+@media(max-width:650px){
+  .journey-map{padding-bottom:20px}
+  .journey-leg:before{inset:-3px -1px}
+  .journey-leg:after{border-top-width:2px}
+  .journey-marker{box-shadow:inset 0 2px 0 #FFFFFFc0,inset 0 -4px 5px #33483B10,0 4px 0 var(--token-edge),0 7px 10px #33483B32}
+}
+@media(prefers-reduced-motion:reduce){
+  .journey-stop,.journey-leg,.journey-marker,.journey-label,.journey-marker:before,.journey-marker:after{animation:none!important;transition:none!important}
+  .journey-marker,.journey-label{transform:none!important}
+}
