@@ -1,0 +1,78 @@
+/* Dashboard-only compact supplementary navigation. The eleven unit cards remain unchanged. */
+body[data-page="dashboard"] .dashboard-resources {
+  margin: 22px 0 30px;
+  padding: 15px 18px 10px;
+  background: #EEE7DF;
+  border: 1px solid #CDBDAF;
+  border-radius: 15px;
+  box-shadow: none;
+}
+.dashboard-resource-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0 3px 8px;
+}
+.dashboard-resource-heading h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  color: #33483B;
+}
+.dashboard-resource-heading .muted {
+  font-size: .82rem;
+}
+.dashboard-resource-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0 9px;
+}
+.dashboard-resources--outro .dashboard-resource-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dashboard-resource-list li {
+  min-width: 0;
+  border-top: 1px solid #CDBDAF;
+}
+.dashboard-resource-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 6px;
+  border-radius: 4px;
+  line-height: 1.35;
+  color: #33483B;
+  font-size: .88rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+.dashboard-resource-list a:hover, .dashboard-resource-list a:focus-visible {
+  text-decoration: underline;
+  background: #F7F4EE;
+}
+.dashboard-resource-arrow {
+  flex: none;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+@media (max-width: 940px) {
+  .dashboard-resource-list, .dashboard-resources--outro .dashboard-resource-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  body[data-page="dashboard"] .dashboard-resources { padding: 12px 13px 6px; margin: 18px 0 25px; }
+  .dashboard-resource-heading { align-items: flex-start; flex-direction: column; }
+  .dashboard-resource-list, .dashboard-resources--outro .dashboard-resource-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
