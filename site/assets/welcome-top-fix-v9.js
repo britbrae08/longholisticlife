@@ -29,7 +29,7 @@
     window.location.assign("/welcome/" + hash);
   }
 
-  var BOOKING_URL = "https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany";
+  var BOOKING_URL = "https://calendly.com/brittany-longholisticlife/30min";
 
   function applyWelcomeBookingLayout() {
     var header = document.querySelector("header");
@@ -38,7 +38,7 @@
       header.innerHTML =
         '<div class="lhl-header-inner">' +
         '<a class="lhl-header-brand" href="/" aria-label="Long Holistic Life home"><img src="/lhl-logo.webp" alt="" width="58" height="58"><span><strong>Long Holistic Life</strong><small>Faith-centered whole-person wellness for women</small></span></a>' +
-        '<nav class="lhl-header-nav" aria-label="Main navigation"><a href="/coaching/">Coaching</a><a href="/new-creation/">NEW CREATION</a><a class="lhl-header-workshop" href="/workshop">Workshop</a><a href="/about/">About</a><a class="lhl-header-cta" href="#book-a-call">Book a Call</a></nav>' +
+        '<nav class="lhl-header-nav" aria-label="Main navigation"><a href="/coaching/">Coaching</a><a href="/new-creation/">NEW CREATION</a><a class="lhl-header-workshop" href="/workshop">Workshop</a><a href="/about/">About</a><a class="lhl-header-cta" href="https://calendly.com/brittany-longholisticlife/30min">Book a Call</a></nav>' +
         '</div>';
     }
 
@@ -86,8 +86,8 @@
       document.querySelector(".welcome-header-link");
     if (headerCta) {
       headerCta.textContent = "Book a Call";
-      headerCta.setAttribute("href", "/welcome");
-      headerCta.setAttribute("data-lhl-booking-jump", "true");
+      headerCta.setAttribute("href", BOOKING_URL);
+
     }
 
     var finalCall = document.querySelector(".welcome-final-cta a.welcome-primary-cta");
@@ -149,8 +149,8 @@
       'a[href="#consultation"], a[href="#book-a-call"], a[href*="/welcome#consultation"], a[href*="/welcome/#consultation"], a[href*="/welcome#book-a-call"], a[href*="/welcome/#book-a-call"]'
     );
     consultationLinks.forEach(function (link) {
-      link.setAttribute("href", "/welcome");
-      link.setAttribute("data-lhl-booking-jump", "true");
+      link.setAttribute("href", BOOKING_URL);
+
     });
 
     var finalRhythmLink = document.querySelector(".welcome-final-cta .welcome-primary-cta");

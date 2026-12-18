@@ -29,7 +29,7 @@
     window.location.assign("/welcome/" + hash);
   }
 
-  var BOOKING_URL = "https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany";
+  var BOOKING_URL = "https://calendly.com/brittany-longholisticlife/30min";
 
   function applyWelcomeBookingLayout() {
     var footer = document.querySelector("footer");
@@ -63,7 +63,7 @@
       document.querySelector(".welcome-header-link");
     if (headerCta) {
       headerCta.textContent = "Book a Call";
-      headerCta.setAttribute("href", "#book-a-call");
+      headerCta.setAttribute("href", BOOKING_URL);
     }
 
     var finalCall = document.querySelector(".welcome-final-cta a.welcome-primary-cta");
@@ -100,12 +100,12 @@
 
     var consultationLinks = document.querySelectorAll('a[href="#consultation"]');
     consultationLinks.forEach(function (link) {
-      link.setAttribute("href", "/welcome/#consultation");
+      link.setAttribute("href", BOOKING_URL);
     });
 
     var finalRhythmLink = document.querySelector(".welcome-final-cta .welcome-primary-cta");
     if (finalRhythmLink) {
-      finalRhythmLink.setAttribute("href", "/welcome/#consultation");
+      finalRhythmLink.setAttribute("href", BOOKING_URL);
     }
   }
 

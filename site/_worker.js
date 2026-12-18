@@ -110,7 +110,7 @@ const unifiedHeader = `
 
 const welcomeHeader = unifiedHeader.replace(
   'class="lhl-header-cta" href="/#free-guide">Sign Up</a>',
-  'class="lhl-header-cta" href="/welcome" data-lhl-booking-jump="true">Book a Call</a>'
+  'class="lhl-header-cta" href="https://calendly.com/brittany-longholisticlife/30min" target="_blank" rel="noopener noreferrer">Book a Call</a>'
 );
 
 const legalLinks = `<nav aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;font-size:13px;line-height:1.6;padding:6px 12px"><a style="font-size:13px;text-underline-offset:3px" href="/privacy-policy/">Privacy Policy</a><a style="font-size:13px;text-underline-offset:3px" href="/terms-of-service/">Terms of Service</a></nav>`;
@@ -138,7 +138,7 @@ const unifiedFooter = `
 
   <div class="lhl-footer-contact">
     <a class="lhl-footer-email" href="mailto:brittany@longholisticlife.com">brittany@longholisticlife.com</a>
-    <a class="lhl-footer-book" href="https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany" target="_blank" rel="noopener noreferrer">Book a Call</a>
+    <a class="lhl-footer-book" href="https://calendly.com/brittany-longholisticlife/30min" target="_blank" rel="noopener noreferrer">Book a Call</a>
   </div>
 </div>
 <div class="lhl-footer-credit">
@@ -157,7 +157,7 @@ const welcomeConsultationSection = `
       <p class="consultation-promise">You do not need perfect habits, a diagnosis, or a completed guide before reaching out.</p>
     </div>
     <div class="consultation-actions">
-      <a id="book-a-call" class="lhl-welcome-book-call" href="https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany" target="_blank" rel="noopener noreferrer">
+      <a id="book-a-call" class="lhl-welcome-book-call" href="https://calendly.com/brittany-longholisticlife/30min" target="_blank" rel="noopener noreferrer">
         <span>Book a Call</span><span aria-hidden="true">→</span>
       </a>
       <p class="lhl-booking-note">Choose a time that works for you.</p>
@@ -219,7 +219,7 @@ class HomeHeadHandler {
 
 class WelcomeHeadHandler {
   element(element) {
-    element.prepend('<script src="/assets/welcome-top-fix-v9.js"></script><script src="/assets/women-consult-invites.js" defer></script>', { html: true });
+    element.prepend('<script src="/assets/welcome-top-fix-v9.js?v=calendly1"></script><script src="/assets/women-consult-invites.js?v=calendly1" defer></script>', { html: true });
     element.append(
       `<meta name="robots" content="noindex,follow,max-image-preview:large">
 <link rel="canonical" href="${PRIMARY_ORIGIN}/welcome">
@@ -290,7 +290,7 @@ class WelcomeFooterHandler {
 
 class WelcomeFinalCallHandler {
   element(element) {
-    element.setAttribute("href", "https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany");
+    element.setAttribute("href", "https://calendly.com/brittany-longholisticlife/30min");
     element.setAttribute("target", "_blank");
     element.setAttribute("rel", "noopener noreferrer");
     element.setInnerContent('Book a Call <span aria-hidden="true">→</span>', { html: true });
@@ -299,7 +299,7 @@ class WelcomeFinalCallHandler {
 
 class WelcomeMobileCallHandler {
   element(element) {
-    element.setAttribute("href", "https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany");
+    element.setAttribute("href", "https://calendly.com/brittany-longholisticlife/30min");
     element.setAttribute("target", "_blank");
     element.setAttribute("rel", "noopener noreferrer");
     element.setInnerContent('Book a Call <span aria-hidden="true">→</span>', { html: true });
@@ -656,7 +656,7 @@ export default {
       const workbookResponse = new Response(workbookHtml, {status:200,headers});
       return new HTMLRewriter()
         .on("head", {element(element){element.append('<link rel="stylesheet" href="/assets/workbook-auth-v2.css?v=3"><link rel="stylesheet" href="/assets/lhl-motion-v1.css"><script defer src="/assets/lhl-motion-v1.js?v=2"></script>',{html:true});}})
-        .on('header.top nav', {element(element){element.setInnerContent("<details class=\"workbook-menu\"><summary aria-label=\"Navigation menu\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg><span>Menu</span></summary><div class=\"workbook-menu-panel\"><a href=\"/welcome/login\">Login</a><a href=\"/welcome\">Dashboard</a><a href=\"https://scheduler.zoom.us/brittany-long-roller-i22l52/60-mins-with-brittany\" target=\"_blank\" rel=\"noopener noreferrer\">Book a Call <span aria-hidden=\"true\">↗</span></a></div></details>",{html:true});}})
+        .on('header.top nav', {element(element){element.setInnerContent("<details class=\"workbook-menu\"><summary aria-label=\"Navigation menu\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M4 6h16M4 12h16M4 18h16\"/></svg><span>Menu</span></summary><div class=\"workbook-menu-panel\"><a href=\"/welcome/login\">Login</a><a href=\"/welcome\">Dashboard</a><a href=\"https://calendly.com/brittany-longholisticlife/30min\" target=\"_blank\" rel=\"noopener noreferrer\">Book a Call <span aria-hidden=\"true\">↗</span></a></div></details>",{html:true});}})
         .on('aside.privacy[aria-label="Response privacy"]', {element(element){element.remove();}})
         .on('main.lesson details.lesson-nav', {element(element){element.remove();}})
         .on('main.lesson > div.controls', {element(element){element.remove();}})

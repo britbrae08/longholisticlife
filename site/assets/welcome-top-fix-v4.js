@@ -35,12 +35,12 @@
 
     var consultationLinks = document.querySelectorAll('a[href="#consultation"]');
     consultationLinks.forEach(function (link) {
-      link.setAttribute("href", "/welcome/#consultation");
+      link.setAttribute("href", "https://calendly.com/brittany-longholisticlife/30min");
     });
 
     var finalRhythmLink = document.querySelector(".welcome-final-cta .welcome-primary-cta");
     if (finalRhythmLink) {
-      finalRhythmLink.setAttribute("href", "/welcome/#consultation");
+      finalRhythmLink.setAttribute("href", "https://calendly.com/brittany-longholisticlife/30min");
     }
   }
 
