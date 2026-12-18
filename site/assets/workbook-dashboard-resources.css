@@ -107,3 +107,6 @@ body[data-page="dashboard"] .dashboard-resources {
 @media(max-width:360px) {
   .hero .workbook-intro {padding:16px;column-gap:10px}
 }
+
+.workbook-intro > .workbook-cover img {display:block;width:100%;height:auto;border-radius:inherit}
+.workbook-intro > .workbook-cover:focus-visible {outline:3px solid #33483B;outline-offset:4px}
