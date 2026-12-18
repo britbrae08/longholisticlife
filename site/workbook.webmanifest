@@ -1,0 +1,16 @@
+{
+  "id": "/welcome",
+  "name": "Long Holistic Life",
+  "short_name": "LHL Workbook",
+  "description": "Your NEW CREATION wellness workbook",
+  "start_url": "/welcome",
+  "scope": "/welcome",
+  "display": "standalone",
+  "background_color": "#F7F4EE",
+  "theme_color": "#33483B",
+  "icons": [
+    {"src": "/assets/lhl-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/assets/lhl-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/assets/lhl-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

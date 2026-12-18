@@ -1,0 +1,34 @@
+#install-workbook,#install-help button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:46px;padding:9px 17px;border:0;border-radius:100px;
+  line-height:1.2;font-family:inherit;font-size:.92rem;font-weight:600;
+  white-space:nowrap;background:#33483b;color:#fff;cursor:pointer;
+}
+#install-workbook {margin-left:auto;flex:none}
+#install-workbook[hidden] {display:none}
+#install-workbook:hover,#install-help button:hover {background:#23382b}
+#install-workbook:focus-visible,#install-help :focus-visible {outline:3px solid #c79b4a;outline-offset:3px}
+#install-help {
+  position:fixed;inset:0;margin:auto;width:min(440px,92vw);max-height:88vh;
+  overflow:auto;border:0;border-radius:22px;padding:24px;
+  background:#f7f4ee;color:#33483b;line-height:1.5;
+}
+#install-help::backdrop {background:rgba(20,34,26,.55)}
+#install-help img {border-radius:14px}
+#install-help h2 {font-size:1.45rem;margin:8px 0}
+#install-help p,#install-help ol {margin:8px 0 16px}
+#install-help ol {padding-left:22px}
+#install-help details {border-top:1px solid #cdbdaf}
+#install-help summary {cursor:pointer;padding:12px 0;font-weight:700}
+#install-help .tip {font-size:.9rem;overflow-wrap:anywhere}
+#install-help button {width:100%}
+@media(max-width:600px){
+  .top .shell:has(#install-workbook) {gap:7px}
+  #install-workbook {padding:8px 12px;min-height:44px;font-size:.85rem}
+  #install-workbook:not([hidden]) + nav .workbook-menu summary {padding:9px 10px}
+  #install-workbook:not([hidden]) + nav .workbook-menu summary span {display:none}
+}
+@media(max-width:390px){
+  #install-workbook .app-word {display:none}
+  .top .shell:has(#install-workbook:not([hidden])) .brand {gap:4px;font-size:.8rem}
+}
