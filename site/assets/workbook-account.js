@@ -14,6 +14,11 @@
   const guestKey = "lhl-workbook-v1:progress";
   const progress = "lhl_workbook_progress";
   const highlights = "lhl_workbook_highlights";
+  const responses = "lhl_workbook_responses";
+  const answerFields = [...document.querySelectorAll("main.lesson input[data-answer],main.lesson textarea[data-answer],main.lesson select[data-answer]")];
+  // Never let users enter responses before their account and saved answers are loaded.
+  for (const field of answerFields) field.disabled = true;
+  let flushResponses = async () => true;
   const colors = ["yellow","orange","green","cyan","pink"];
   const element = (tag, text, cls) => {
     const node = document.createElement(tag);
@@ -133,6 +138,7 @@
     initializing = false;
   }
   async function signOut() {
+    if (!(await flushResponses()) && !confirm("Some workbook responses could not be saved. Sign out anyway?")) return;
     leaving = true;
     try {
       await checked(client.auth.signOut({scope:"local"}));
@@ -603,6 +609,155 @@
 
     selection();
   }
+  function installResponses() {
+    if (!answerFields.length || !user) return;
+    const accountId = user.id;
+    const fields = new Map(answerFields.map(field => [field.dataset.answer,field]));
+    const saved = new Map();
+    const pending = new Map();
+    let ready = false, loading = false, navigating = false;
+    let debounce = 0, hideTimer = 0, inFlight = null, unloadInstalled = false;
+    const status = element("div","","workbook-status response-status");
+    const statusCopy = element("span","Loading saved workbook responses…");
+    statusCopy.setAttribute("role","status");
+    const retry = button("Retry",() => { if (ready) void flush(); else void load(); },"response-retry");
+    retry.hidden = true;
+    status.append(statusCopy,retry);
+    message.after(status);
+    const toast = element("div","","response-save-toast");
+    toast.setAttribute("role","status");
+    toast.setAttribute("aria-live","polite");
+    toast.hidden = true;
+    document.body.append(toast);
+    function report(text, tone = "", showToast = false) {
+      if (statusCopy.textContent !== text) statusCopy.textContent = text;
+      status.classList.toggle("response-error",tone === "error");
+      retry.hidden = tone !== "error";
+      clearTimeout(hideTimer);
+      if (showToast) {
+        if (toast.textContent !== text) toast.textContent = text;
+        toast.classList.toggle("response-error",tone === "error");
+        toast.hidden = false;
+        if (tone === "saved" || tone === "error") hideTimer = setTimeout(() => { toast.hidden = true; },tone === "saved" ? 2600 : 6500);
+      } else toast.hidden = true;
+    }
+    function warnUnsaved(event) {
+      if (!leaving && (pending.size || inFlight)) {
+        event.preventDefault();
+        event.returnValue = "";
+      }
+    }
+    function updateUnload() {
+      const dirty = Boolean(pending.size || inFlight);
+      if (dirty && !unloadInstalled) {
+        window.addEventListener("beforeunload",warnUnsaved);
+        unloadInstalled = true;
+      } else if (!dirty && unloadInstalled) {
+        window.removeEventListener("beforeunload",warnUnsaved);
+        unloadInstalled = false;
+      }
+    }
+    async function load() {
+      if (loading || ready) return;
+      loading = true;
+      report("Loading saved workbook responses…");
+      try {
+        const rows = await checked(table(responses).select("field_key,response").eq("user_id",accountId).eq("lesson_slug",page));
+        for (const row of rows) {
+          const field = fields.get(row.field_key);
+          if (field && typeof row.response === "string") field.value = row.response;
+        }
+        for (const [key,field] of fields) {
+          saved.set(key,field.value);
+          field.disabled = false;
+          // Match the database limit without truncating ordinary responses.
+          if (field.matches("input,textarea")) field.maxLength = 100000;
+        }
+        ready = true;
+        report("Responses save automatically to your account. Only enter information you’re comfortable storing online.");
+      } catch {
+        report("Could not load saved responses. Retry before entering new answers.","error");
+      } finally { loading = false; }
+    }
+    async function flush() {
+      clearTimeout(debounce);
+      if (inFlight) {
+        const ok = await inFlight;
+        return ok && pending.size ? flush() : ok;
+      }
+      if (!pending.size) return true;
+      // Serialize writes and send only changed fields, so another device's other
+      // answers are never overwritten by a stale full-page snapshot.
+      const batch = [...pending.entries()];
+      report("Saving responses…","",true);
+      inFlight = Promise.resolve().then(async () => {
+        try {
+          await checked(table(responses).upsert(batch.map(([field_key,response]) => ({
+            user_id:accountId,lesson_slug:page,field_key,response,updated_at:new Date().toISOString()
+          })),{onConflict:"user_id,lesson_slug,field_key"}));
+          for (const [key,value] of batch) {
+            saved.set(key,value);
+            if (pending.get(key) === value) pending.delete(key);
+          }
+          return true;
+        } catch {
+          report("Responses not saved. Check your connection and retry before leaving.","error",true);
+          return false;
+        }
+      });
+      updateUnload();
+      const ok = await inFlight;
+      inFlight = null;
+      updateUnload();
+      if (ok && pending.size) return flush();
+      if (ok) report("Responses saved to your account.","saved",true);
+      return ok;
+    }
+    flushResponses = flush;
+    function queue(field, immediate = false) {
+      if (!ready) return;
+      const key = field.dataset.answer, value = field.value;
+      if (pending.get(key) === value) {
+        if (immediate) void flush();
+        return;
+      }
+      if (!pending.has(key) && saved.get(key) === value) return;
+      pending.set(key,value);
+      updateUnload();
+      report("Saving responses…","",true);
+      clearTimeout(debounce);
+      if (immediate) void flush();
+      else debounce = setTimeout(() => void flush(),400);
+    }
+    for (const field of answerFields) {
+      field.addEventListener("input",() => queue(field,field.matches("select")));
+      field.addEventListener("change",() => queue(field,true));
+    }
+    // Save before following a workbook link; if a network error prevents the
+    // write, keep the current page and the user's unsaved text intact.
+    document.addEventListener("click",async event => {
+      if (!pending.size && !inFlight) return;
+      const link = event.target.closest?.("a[href]");
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+          (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      const destination = new URL(link.href,location.href);
+      if (!["http:","https:"].includes(destination.protocol)) return;
+      if (destination.origin === location.origin && destination.pathname === location.pathname && destination.search === location.search) return;
+      event.preventDefault();
+      if (navigating) return;
+      navigating = true;
+      if (await flush()) location.assign(destination.href);
+      else {
+        navigating = false;
+        status.scrollIntoView({block:"nearest"});
+        retry.focus({preventScroll:true});
+      }
+    },true);
+    document.addEventListener("visibilitychange",() => { if (document.hidden && pending.size) void flush(); });
+    window.addEventListener("online",() => { if (pending.size) void flush(); });
+    void load();
+  }
   function installGuestPrompt() {
     const root = $("main.lesson");
     if (!root) return;
@@ -622,7 +777,7 @@
     prompt.append(heading,copy,actions);
     document.body.append(prompt);
     function show(kind) {
-      copy.textContent = kind === "highlight" ? "Sign in to highlight text and save it in My Notes." : "Sign in to fill in the workbook exercises. You can continue reading without an account.";
+      copy.textContent = kind === "highlight" ? "Sign in to highlight text and save it in My Notes." : "Sign in to fill in the workbook exercises and save your responses. You can continue reading without an account.";
       prompt.hidden = false;
     }
     const fieldSelector = "input[data-answer],textarea[data-answer],select[data-answer]";
@@ -677,7 +832,7 @@
   if (redirecting) return;
   accountMenu();
   if (dashboard && !user && client) {
-    const invite = element("a","Sign in to save progress across devices");
+    const invite = element("a","Sign in to save responses and progress across devices");
     invite.href = "/welcome/login";
     message.append(invite);
   }
@@ -687,6 +842,7 @@
     if (dashboard) $("#progress-count").textContent = "Progress unavailable";
   });
   if (user) {
+    installResponses();
     if (notes) notes.textContent = "Loading highlights…";
     try {
       noteRows = await loadNotes();
@@ -695,5 +851,8 @@
     } catch {
       (notes || message).textContent = "Could not load highlights. Reload to try again.";
     }
-  } else installGuestPrompt();
+  } else {
+    for (const field of answerFields) field.disabled = false;
+    installGuestPrompt();
+  }
 })();
