@@ -54,3 +54,10 @@
 .guest-prompt-actions{display:flex;gap:8px;flex-wrap:wrap}.guest-prompt-actions .button{background:#F7F4EE;color:#33483B;border-color:#F7F4EE;min-height:44px}.guest-prompt-actions .secondary{background:transparent;color:#F7F4EE;border-color:#98A993}
 @media(max-width:760px){.progress-card{grid-template-columns:minmax(0,1fr)}.progress-card .button{grid-column:1;justify-self:stretch;text-align:center;white-space:normal}.progress-card .lhl-progress-visual,.progress-card progress{grid-column:1}.workbook-notes summary{padding:16px}.highlight-bar{padding:10px 12px;gap:6px}}
 @media print{.guest-signin-prompt,.highlight-bar{display:none!important}}
+
+/* Balanced LHL color palette */
+.foot #my-notes.workbook-notes{border-color:#C79B4A;background:#F7F4EE}
+.workbook-notes summary{background:#E6D6B2;color:#33483B}
+.workbook-notes .notes-icon{background:#E8C7C8;border-color:#B76E79;color:#33483B}
+.notes-heading strong,.notes-heading small{color:#33483B}
+.notes-chevron{border-right-color:#33483B;border-bottom-color:#33483B}

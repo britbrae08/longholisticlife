@@ -449,3 +449,13 @@
     line-height:1.45;
   }
 }
+
+/* Balanced LHL color palette */
+.booked-hero{background:radial-gradient(circle at 86% 12%,rgba(232,199,200,.67),transparent 29%),radial-gradient(circle at 10% 88%,rgba(230,214,178,.8),transparent 34%),var(--lhl-cream)}
+.booked-countdown-section{background:var(--lhl-light-stone)}
+.booked-next-grid article:nth-child(3n+1){background:color-mix(in srgb,var(--lhl-blush) 45%,white);border-color:var(--lhl-blush)}
+.booked-next-grid article:nth-child(3n+2){background:var(--lhl-light-sage);border-color:var(--lhl-sage)}
+.booked-next-grid article:nth-child(3n){background:color-mix(in srgb,var(--lhl-bronze) 65%,white);border-color:var(--lhl-gold)}
+.booked-ready-section{background:var(--lhl-light-stone)}
+.booked-final{background:radial-gradient(circle at 50% 0%,rgba(232,199,200,.65),transparent 44%),var(--lhl-cream)}
+.booked-sticky-icon{background:var(--lhl-bronze)}

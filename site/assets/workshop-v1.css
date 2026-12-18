@@ -227,3 +227,11 @@
   .workshop-card{min-height:0}
   .workshop-page .seo-button{width:100%;text-align:center}
 }
+
+/* Balanced LHL color palette */
+.workshop-hero{background:radial-gradient(circle at 92% 8%,rgba(232,199,200,.72),transparent 30%),radial-gradient(circle at 6% 88%,rgba(230,214,178,.8),transparent 34%),linear-gradient(180deg,#fbf8f3 0%,#f7f4ee 100%)}
+.workshop-pullquote{background:#E8C7C8;border-left-color:#B76E79}
+.workshop-card:nth-child(3n+1){background:#EEE7DF;border-color:#CDBDAF}
+.workshop-card:nth-child(3n+2){background:#E2E9DF;border-color:#98A993}
+.workshop-card:nth-child(3n){background:#E6D6B2;border-color:#C79B4A}
+.workshop-transformation{background:radial-gradient(circle at 12% 20%,rgba(232,199,200,.5),transparent 34%),radial-gradient(circle at 88% 80%,rgba(230,214,178,.7),transparent 38%)}

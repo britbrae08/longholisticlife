@@ -182,7 +182,7 @@ class BrandHeadHandler {
       `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/sitewide-brand-v3.css?v=neutral-palette-1">`,
+<link rel="stylesheet" href="/assets/sitewide-brand-v3.css?v=balanced-palette-2">`,
       { html: true }
     );
   }
@@ -193,7 +193,7 @@ class HomeHeadHandler {
     element.append(
       `<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
 <link rel="canonical" href="${PRIMARY_ORIGIN}/">
-<link rel="stylesheet" href="/assets/content-seo.css?v=neutral-palette-1">
+<link rel="stylesheet" href="/assets/content-seo.css?v=balanced-palette-2">
 <meta name="theme-color" content="#F7F4EE">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Long Holistic Life">
@@ -644,7 +644,7 @@ export default {
       // Reading the small static HTML asset also permits a safe fallback if rewriting fails.
       const workbookHtml = (await asset.text()).replace("<p class=\"muted\">For educational purposes only. This workbook does not replace advice or care from your qualified professionals. <a href=\"/welcome/workbook/copyright-and-disclaimer\">Read the full disclaimer.</a></p>", "")
         .replace(/<script defer src="\/assets\/workbook(?:-auth)?-v1\.js"><\/script>/,
-          '<link rel="stylesheet" href="/assets/workbook-account.css?v=4"><script defer src="/assets/workbook-account.js?v=6"></script>');
+          '<link rel="stylesheet" href="/assets/workbook-account.css?v=5"><script defer src="/assets/workbook-account.js?v=6"></script>');
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
       headers.delete("ETag");

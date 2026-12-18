@@ -38,14 +38,27 @@
   .journey-marker{width:46px;height:46px;font-size:1rem}.journey-link{font-size:.81rem;gap:5px;min-height:88px}.journey-label{min-height:34px;padding:5px 8px}
 }
 @media print{.journey-map,.journey-step-nav{display:none!important}.journey-enhanced .accordion:not([open]){display:block}}
-.journey-map[data-theme="nutrition"]{--base:#E2E9DF;--land-a:#98A993;--land-b:#E6D6B2;--trail:#33483B99;--edge:#98A993;--marker:#33483B;--shape:50%;--active:#33483b;--accent:#C79B4A;--line:dashed;--p1:4% 100%;--p2:99% 0%;--cols:5;--rows:2}
-.journey-map[data-theme="energy"]{--base:#F7F4EE;--land-a:#E6D6B2;--land-b:#C79B4A;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:50%;--active:#33483b;--accent:#C79B4A;--line:dotted;--p1:5% 95%;--p2:80% 0%;--cols:5;--rows:2}
-.journey-map[data-theme="awareness"]{--base:#EEE7DF;--land-a:#CDBDAF;--land-b:#E2E9DF;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:17px;--active:#33483b;--accent:#C79B4A;--line:dashed;--p1:10% 95%;--p2:56% 42%;--cols:5;--rows:3}
-.journey-map[data-theme="choice"]{--base:#EEE7DF;--land-a:#E6D6B2;--land-b:#CDBDAF;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:15px 15px 24px 24px;--active:#33483b;--accent:#C79B4A;--line:dashed;--p1:75% 95%;--p2:25% 8%;--cols:5;--rows:3}
-.journey-map[data-theme="rest"]{--base:#E2E9DF;--land-a:#98A993;--land-b:#F7F4EE;--trail:#33483B99;--edge:#98A993;--marker:#33483B;--shape:50% 50% 44% 44%;--active:#33483b;--accent:#E6D6B2;--line:dotted;--p1:48% 88%;--p2:90% 10%;--cols:5;--rows:3}
-.journey-map[data-theme="environment"]{--base:#E2E9DF;--land-a:#98A993;--land-b:#CDBDAF;--trail:#33483B99;--edge:#98A993;--marker:#33483B;--shape:16px 24px 16px 24px;--active:#33483b;--accent:#C79B4A;--line:dashed;--p1:10% 30%;--p2:95% 96%;--cols:5;--rows:3}
-.journey-map[data-theme="activity"]{--base:#E6D6B2;--land-a:#F7F4EE;--land-b:#CDBDAF;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:13px;--active:#33483b;--accent:#C79B4A;--line:solid;--p1:0% 85%;--p2:100% 15%;--cols:5;--rows:3}
-.journey-map[data-theme="trust"]{--base:#F7F4EE;--land-a:#E6D6B2;--land-b:#98A993;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:50% 50% 14px 14px;--active:#33483b;--accent:#C79B4A;--line:dotted;--p1:0% 100%;--p2:98% 0%;--cols:4;--rows:3}
-.journey-map[data-theme="relationships"]{--base:#F7F4EE;--land-a:#E2E9DF;--land-b:#E8C7C8;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:50%;--active:#33483b;--accent:#B76E79;--line:solid;--p1:26% 42%;--p2:77% 54%;--cols:5;--rows:3}
-.journey-map[data-theme="outlook"]{--base:#E2E9DF;--land-a:#E6D6B2;--land-b:#98A993;--trail:#33483B99;--edge:#98A993;--marker:#33483B;--shape:22px 12px 22px 12px;--active:#33483b;--accent:#C79B4A;--line:dotted;--p1:35% 90%;--p2:78% 2%;--cols:5;--rows:3}
-.journey-map[data-theme="rhythms"]{--base:#EEE7DF;--land-a:#E6D6B2;--land-b:#98A993;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:20px;--active:#33483b;--accent:#C79B4A;--line:dashed;--p1:10% 0%;--p2:90% 100%;--cols:4;--rows:3}
+.journey-map[data-theme="nutrition"]{--base:#E2E9DF;--land-a:#98A993;--land-b:#E6D6B2;--trail:#33483B99;--edge:#C79B4A;--marker:#98A993;--shape:50%;--active:#33483B;--accent:#C79B4A;--line:dashed;--p1:4% 100%;--p2:99% 0%;--cols:5;--rows:2}
+.journey-map[data-theme="energy"]{--base:#E6D6B2;--land-a:#C79B4A;--land-b:#F7F4EE;--trail:#C79B4A;--edge:#C79B4A;--marker:#C79B4A;--shape:50%;--active:#33483B;--accent:#C79B4A;--line:dotted;--p1:5% 95%;--p2:80% 0%;--cols:5;--rows:2}
+.journey-map[data-theme="awareness"]{--base:#E8C7C8;--land-a:#B76E7980;--land-b:#EEE7DF;--trail:#B76E79;--edge:#B76E79;--marker:#B76E79;--shape:17px;--active:#33483B;--accent:#B76E79;--line:dashed;--p1:10% 95%;--p2:56% 42%;--cols:5;--rows:3}
+.journey-map[data-theme="choice"]{--base:#EEE7DF;--land-a:#CDBDAF;--land-b:#E6D6B2;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:15px 15px 24px 24px;--active:#33483B;--accent:#C79B4A;--line:dashed;--p1:75% 95%;--p2:25% 8%;--cols:5;--rows:3}
+.journey-map[data-theme="rest"]{--base:#F7F4EE;--land-a:#E8C7C8;--land-b:#E6D6B2;--trail:#B76E79;--edge:#E8C7C8;--marker:#B76E79;--shape:50% 50% 44% 44%;--active:#33483B;--accent:#B76E79;--line:dotted;--p1:48% 88%;--p2:90% 10%;--cols:5;--rows:3}
+.journey-map[data-theme="environment"]{--base:#E2E9DF;--land-a:#98A993;--land-b:#CDBDAF;--trail:#33483B99;--edge:#98A993;--marker:#33483B;--shape:16px 24px 16px 24px;--active:#33483B;--accent:#C79B4A;--line:dashed;--p1:10% 30%;--p2:95% 96%;--cols:5;--rows:3}
+.journey-map[data-theme="activity"]{--base:#E6D6B2;--land-a:#C79B4A;--land-b:#98A993;--trail:#33483B99;--edge:#C79B4A;--marker:#33483B;--shape:13px;--active:#33483B;--accent:#C79B4A;--line:solid;--p1:0% 85%;--p2:100% 15%;--cols:5;--rows:3}
+.journey-map[data-theme="trust"]{--base:#EEE7DF;--land-a:#CDBDAF;--land-b:#F7F4EE;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:50% 50% 14px 14px;--active:#33483B;--accent:#C79B4A;--line:dotted;--p1:0% 100%;--p2:98% 0%;--cols:4;--rows:3}
+.journey-map[data-theme="relationships"]{--base:#E8C7C8;--land-a:#B76E7980;--land-b:#E2E9DF;--trail:#B76E79;--edge:#B76E79;--marker:#B76E79;--shape:50%;--active:#33483B;--accent:#B76E79;--line:solid;--p1:26% 42%;--p2:77% 54%;--cols:5;--rows:3}
+.journey-map[data-theme="outlook"]{--base:#F7F4EE;--land-a:#E6D6B2;--land-b:#E8C7C8;--trail:#C79B4A;--edge:#E6D6B2;--marker:#C79B4A;--shape:22px 12px 22px 12px;--active:#33483B;--accent:#B76E79;--line:dotted;--p1:35% 90%;--p2:78% 2%;--cols:5;--rows:3}
+.journey-map[data-theme="rhythms"]{--base:#EEE7DF;--land-a:#CDBDAF;--land-b:#98A993;--trail:#33483B99;--edge:#CDBDAF;--marker:#33483B;--shape:20px;--active:#33483B;--accent:#C79B4A;--line:dashed;--p1:10% 0%;--p2:90% 100%;--cols:4;--rows:3}
+
+/* Balanced LHL color palette */
+body[data-page="unit-01-nutrition"] .journey-enhanced .accordion[open] summary{background:#E2E9DF}
+body[data-page="unit-02-energy"] .journey-enhanced .accordion[open] summary{background:#E6D6B2}
+body[data-page="unit-03-whole-person-awareness"] .journey-enhanced .accordion[open] summary{background:#E8C7C8}
+body[data-page="unit-04-choice"] .journey-enhanced .accordion[open] summary{background:#EEE7DF}
+body[data-page="unit-05-rest"] .journey-enhanced .accordion[open] summary{background:#E8C7C8}
+body[data-page="unit-06-environment"] .journey-enhanced .accordion[open] summary{background:#E2E9DF}
+body[data-page="unit-07-activity"] .journey-enhanced .accordion[open] summary{background:#E6D6B2}
+body[data-page="unit-08-trust-in-god"] .journey-enhanced .accordion[open] summary{background:#EEE7DF}
+body[data-page="unit-09-interpersonal-relationships"] .journey-enhanced .accordion[open] summary{background:#E8C7C8}
+body[data-page="unit-10-outlook"] .journey-enhanced .accordion[open] summary{background:#E6D6B2}
+body[data-page="unit-11-new-rhythms"] .journey-enhanced .accordion[open] summary{background:#EEE7DF}

@@ -445,3 +445,11 @@ body.seo-page .seo-cta-band .seo-button-primary{
   .lhl-footer-book{width:min(100%,260px)}
   .lhl-footer-credit{padding-bottom:86px}
 }
+
+/* Balanced LHL color palette */
+body.seo-page .seo-hero{
+  background:radial-gradient(circle at 88% 12%,rgba(232,199,200,.67),transparent 32%),radial-gradient(circle at 8% 88%,rgba(230,214,178,.68),transparent 34%),var(--lhl-cream)!important;
+}
+.lhl-site-footer{background:radial-gradient(circle at 50% 0%,rgba(230,214,178,.55),transparent 34%),var(--lhl-light-stone)!important}
+.lhl-header-nav a:hover,.lhl-footer-nav a:hover,.lhl-footer-credit a:hover{color:var(--lhl-green)!important;text-decoration-color:var(--lhl-rose)}
+body.seo-page .seo-cta-band .seo-button-primary{background:var(--lhl-blush)!important;color:var(--lhl-green)!important}

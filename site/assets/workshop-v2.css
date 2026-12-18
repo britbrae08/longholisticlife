@@ -614,3 +614,17 @@
   .workshop-countdown-grid strong{font-size:1.9rem}
   .workshop-countdown-grid span{font-size:.54rem}
 }
+
+/* Balanced LHL color palette */
+.workshop-hero{background:radial-gradient(circle at 87% 12%,rgba(232,199,200,.65),transparent 28%),radial-gradient(circle at 7% 88%,rgba(230,214,178,.8),transparent 34%),var(--lhl-cream)}
+.workshop-bridge{background:var(--lhl-light-stone)}
+.workshop-bridge blockquote{background:var(--lhl-blush);border-left-color:var(--lhl-rose)}
+.workshop-results{background:radial-gradient(circle at 50% -10%,rgba(230,214,178,.6),transparent 38%),var(--lhl-cream)}
+.workshop-card:nth-child(3n+1){background:color-mix(in srgb,var(--lhl-blush) 45%,white);border-color:var(--lhl-blush)}
+.workshop-card:nth-child(3n+2){background:var(--lhl-light-sage);border-color:var(--lhl-sage)}
+.workshop-card:nth-child(3n){background:color-mix(in srgb,var(--lhl-bronze) 60%,white);border-color:var(--lhl-bronze)}
+.workshop-audience{background:var(--lhl-light-stone)}
+.workshop-price-section{background:var(--lhl-bronze)}
+.workshop-price-panel{border-color:var(--lhl-gold)}
+.workshop-final{background:radial-gradient(circle at 50% 0%,rgba(232,199,200,.62),transparent 44%),var(--lhl-cream)}
+.workshop-event-strip{background:var(--lhl-bronze);border-color:var(--lhl-gold)}
