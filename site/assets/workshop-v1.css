@@ -11,13 +11,13 @@
 
 .workshop-page{overflow-x:hidden}
 .workshop-page .seo-header{box-shadow:0 8px 30px rgba(51,72,59,.04)}
-.workshop-page .seo-nav a[aria-current="page"]{color:var(--workshop-rose)}
+.workshop-page .seo-nav a[aria-current="page"]{color:var(--workshop-green)}
 
 .workshop-hero{
   position:relative;
   padding:72px 0 76px;
   background:
-    radial-gradient(circle at 92% 8%,rgba(232,199,200,.72),transparent 30%),
+    radial-gradient(circle at 92% 8%,rgba(230,214,178,.72),transparent 30%),
     radial-gradient(circle at 6% 88%,rgba(226,233,223,.92),transparent 34%),
     linear-gradient(180deg,#fbf8f3 0%,#f7f4ee 100%);
 }
@@ -37,7 +37,7 @@
   letter-spacing:-.025em;
 }
 .workshop-hero-copy h1 em{
-  color:var(--workshop-plum);
+  color:var(--workshop-green);
   font-style:normal;
 }
 .workshop-lead{
@@ -110,7 +110,7 @@
 .workshop-pullquote{
   margin:32px 0 0;
   padding:22px 24px;
-  border-left:5px solid var(--workshop-rose);
+  border-left:5px solid var(--workshop-gold);
   background:var(--workshop-sage);
   border-radius:0 18px 18px 0;
   color:var(--workshop-green);
@@ -121,7 +121,7 @@
 .workshop-outcomes{
   background:
     linear-gradient(rgba(247,244,238,.94),rgba(247,244,238,.94)),
-    radial-gradient(circle at 50% 0%,rgba(183,110,121,.18),transparent 48%);
+    radial-gradient(circle at 50% 0%,rgba(51,72,59,.18),transparent 48%);
 }
 .workshop-card-grid{
   display:grid;
@@ -140,7 +140,7 @@
 .workshop-card span{
   display:inline-flex;
   margin-bottom:24px;
-  color:var(--workshop-rose);
+  color:var(--workshop-green);
   font-size:.75rem;
   font-weight:900;
   letter-spacing:.16em;
@@ -184,7 +184,7 @@
 }
 .workshop-transformation{
   background:
-    radial-gradient(circle at 12% 20%,rgba(232,199,200,.45),transparent 34%),
+    radial-gradient(circle at 12% 20%,rgba(230,214,178,.45),transparent 34%),
     radial-gradient(circle at 88% 80%,rgba(226,233,223,.8),transparent 38%);
   text-align:center;
 }
