@@ -51,12 +51,12 @@
     if (/over_email_send_rate_limit|email_address_not_authorized|smtp/.test(code)) return "Email delivery is currently unavailable or has reached its limit. Password sign-in still works. If you need to confirm or recover your account, use the latest email you received or contact Brittany.";
     if (/over_request_rate_limit|rate_limit|429/.test(code) || error?.status === 429) return "Too many attempts. Please wait a moment and try again.";
     if (/email_not_confirmed/.test(code)) return "Confirm your email address before signing in. If you cannot receive your confirmation email, contact Brittany.";
-    if (/invalid_credentials|invalid_grant/.test(code)) return "That email or password didn't work. Check your details or use Forgot password.";
+    if (/invalid_credentials|invalid_grant/.test(code)) return "That email or password didn't work. Check your details, use Forgot password, or continue with Google if you used that email before.";
     if (/weak_password/.test(code)) return "Choose a stronger password with at least 12 characters, including uppercase and lowercase letters, a number, and a symbol.";
     if (/same_password/.test(code)) return "Choose a different new password.";
     if (/current_password|reauthentication|reauth/.test(code)) return "For your security, enter your current password if you have one. If needed, sign in again using your current method, or use account recovery to set a new password.";
     if (/signup_disabled/.test(code)) return "New account registration is currently unavailable.";
-    if (/user_already_exists|email_exists/.test(code)) return "Unable to create an account. If you already have one, sign in or use Forgot password.";
+    if (/user_already_exists|email_exists/.test(code)) return "You may already have an account with this email. Sign in with your existing password, or choose Continue with Google using the same email. Once signed in, go to My Account to set a password. You can also use Forgot password.";
     if (/expired|otp_expired|pkce|verifier|flow_state|bad_code/.test(code)) return "This confirmation or recovery link is expired, already used, or was opened in another browser. Start again in this browser.";
     if (/access_denied/.test(code)) return "The request was canceled or denied. Please try again.";
     if (action === "signin") return "Unable to sign in. Check your email and password, then try again.";
@@ -269,7 +269,6 @@
       $("#confirm-password-wrap").hidden = !signup;
       confirm.disabled = !signup;
       confirm.required = signup;
-      $("#password-rules").hidden = !signup;
       forgot.hidden = mode !== "signin";
       $("#google-section").hidden = recover;
       $("#back-to-signin").hidden = !recover;
@@ -317,8 +316,14 @@
           password.value = "";
           dashboardRedirect();
         }
-      } catch (error) { display(authMessage(error,mode),"error"); }
-      finally { if (!redirecting) busy(false); }
+      } catch (error) {
+        const action = mode;
+        const code = String(error?.code || "").toLowerCase();
+        if (action === "signup" && /user_already_exists|email_exists/.test(code)) {
+          setMode("signin");
+        }
+        display(authMessage(error,action),"error");
+      } finally { if (!redirecting) busy(false); }
     };
     google.onclick = async () => {
       if (authAction) return;
