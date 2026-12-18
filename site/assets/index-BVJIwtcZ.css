@@ -39,3 +39,13 @@
 
 .framework-section .button{background:var(--light-gold);color:var(--deep-green);border-color:var(--gold)}
 .framework-section .button:hover{background:var(--blush);color:var(--deep-green);border-color:var(--deep-rose)}
+
+/* Color variants for the interactive framework choices. */
+.framework-section .framework-list .lhl-framework-choice{background:var(--light-stone);color:var(--deep-green)}
+.framework-section .framework-list .lhl-framework-choice:nth-child(4n+1){background:var(--light-sage)}
+.framework-section .framework-list .lhl-framework-choice:nth-child(4n+2){background:var(--light-gold)}
+.framework-section .framework-list .lhl-framework-choice:nth-child(4n+3){background:var(--blush)}
+.framework-section .framework-list .lhl-framework-choice b{color:var(--deep-green);border-color:var(--stone)}
+.framework-section .framework-list .lhl-framework-choice:nth-child(4n+3) b{border-color:var(--deep-rose)}
+.framework-section .framework-list .lhl-framework-choice[aria-pressed="true"]{background:var(--deep-green);color:var(--cream);box-shadow:var(--gold) 0 0 0 2px inset}
+.framework-section .framework-list .lhl-framework-choice[aria-pressed="true"] b{color:var(--light-gold);border-color:var(--gold)}
