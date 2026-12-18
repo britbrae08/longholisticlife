@@ -32,3 +32,17 @@
   #install-workbook .app-word {display:none}
   .top .shell:has(#install-workbook:not([hidden])) .brand {gap:4px;font-size:.8rem}
 }
+
+.top .print-workbook {
+  display:inline-flex;align-items:center;justify-content:center;
+  margin-left:auto;min-height:46px;padding:9px 18px;border-radius:100px;
+  background:#e6d6b2;color:#33483b;text-decoration:none;
+  font-size:.92rem;font-weight:700;line-height:1.25;text-align:center;
+}
+.top .print-workbook:hover {background:#33483b;color:#fff}
+.top .print-workbook + #install-workbook {margin-left:0}
+@media(max-width:800px) {
+  .top .shell:has(.print-workbook) {flex-wrap:wrap;gap:8px;padding-block:10px}
+  .top .shell:has(.print-workbook) .brand {flex:1;min-width:0}
+  .top .print-workbook {order:1;flex:1 0 100%;min-height:44px}
+}
