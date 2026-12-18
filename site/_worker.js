@@ -6,6 +6,8 @@ const REDIRECT_HOSTS = new Set([
   "www.longholistic.life",
 ]);
 const DIRECTORY_PATHS = new Set([
+  "/privacy-policy",
+  "/terms-of-service",
   "/coaching",
   "/new-creation",
   "/about",
@@ -111,6 +113,8 @@ const welcomeHeader = unifiedHeader.replace(
   'class="lhl-header-cta" href="/welcome" data-lhl-booking-jump="true">Book a Call</a>'
 );
 
+const legalLinks = `<nav aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;font-size:13px;line-height:1.6;padding:6px 12px"><a style="font-size:13px;text-underline-offset:3px" href="/privacy-policy/">Privacy Policy</a><a style="font-size:13px;text-underline-offset:3px" href="/terms-of-service/">Terms of Service</a></nav>`;
+
 const unifiedFooter = `
 <div class="lhl-footer-main">
   <nav class="lhl-footer-nav" aria-label="Explore Long Holistic Life">
@@ -138,6 +142,7 @@ const unifiedFooter = `
   </div>
 </div>
 <div class="lhl-footer-credit">
+  ${legalLinks}
   <a href="https://faithcraft.agency/" target="_blank" rel="noopener noreferrer">Powered by FaithCraft.Agency</a>
   <span>© 2026 Long Holistic Life</span>
 </div>`;
@@ -655,7 +660,7 @@ export default {
         .on('aside.privacy[aria-label="Response privacy"]', {element(element){element.remove();}})
         .on('main.lesson details.lesson-nav', {element(element){element.remove();}})
         .on('main.lesson > div.controls', {element(element){element.remove();}})
-        .on('footer.foot', {element(element){if(page !== "login") element.prepend("<div class=\"shell workbook-notes-shell\"><details id=\"my-notes\" class=\"workbook-notes\"><summary><span class=\"notes-icon\" aria-hidden=\"true\">✎</span><span class=\"notes-heading\"><strong>My Notes</strong><small>Saved highlights from your workbook</small></span><span class=\"notes-chevron\" aria-hidden=\"true\"></span></summary><div id=\"notes-list\"><p><a href=\"/welcome/login\">Sign in</a> to save and revisit your highlighted passages.</p></div></details></div>",{html:true});}})
+        .on('footer.foot', {element(element){element.append(legalLinks,{html:true});if(page !== "login") element.prepend("<div class=\"shell workbook-notes-shell\"><details id=\"my-notes\" class=\"workbook-notes\"><summary><span class=\"notes-icon\" aria-hidden=\"true\">✎</span><span class=\"notes-heading\"><strong>My Notes</strong><small>Saved highlights from your workbook</small></span><span class=\"notes-chevron\" aria-hidden=\"true\"></span></summary><div id=\"notes-list\"><p><a href=\"/welcome/login\">Sign in</a> to save and revisit your highlighted passages.</p></div></details></div>",{html:true});}})
         .transform(workbookResponse);
     }
 
