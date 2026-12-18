@@ -76,3 +76,34 @@ body[data-page="dashboard"] .dashboard-resources {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.hero .workbook-intro {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(170px,21vw,268px);
+  column-gap:clamp(24px,4vw,54px);
+}
+.workbook-intro > :not(.workbook-cover) {grid-column:1}
+.workbook-intro > .workbook-cover {
+  grid-column:2;
+  grid-row:1 / 6;
+  align-self:center;
+  width:100%;
+  height:auto;
+  border-radius:4px;
+  box-shadow:0 10px 24px rgba(51,72,59,.19),0 2px 5px rgba(51,72,59,.12);
+}
+.workbook-intro h1 {font-size:clamp(2rem,5vw,4rem)}
+.workbook-intro p {margin-top:0}
+@media(max-width:740px) {
+  .hero .workbook-intro {
+    grid-template-columns:minmax(0,1fr) 31%;
+    column-gap:14px;
+  }
+  .workbook-intro > :not(h1,.workbook-cover) {grid-column:1 / -1}
+  .workbook-intro > .workbook-cover {grid-row:2;margin-bottom:16px}
+  .workbook-intro h1 {align-self:center;font-size:clamp(1.45rem,6.5vw,2.45rem)}
+  .workbook-intro::before {display:none}
+}
+@media(max-width:360px) {
+  .hero .workbook-intro {padding:16px;column-gap:10px}
+}
