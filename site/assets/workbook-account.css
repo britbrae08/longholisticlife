@@ -70,3 +70,10 @@
 .response-save-toast{position:fixed;right:16px;top:16px;z-index:210;max-width:min(350px,calc(100vw - 32px));padding:10px 14px;border:1px solid #98A993;border-radius:12px;background:#F7F4EE;color:#33483B;box-shadow:0 4px 18px #33483B26;font-size:.86rem;font-weight:650;line-height:1.45;pointer-events:none}
 .response-save-toast.response-error{background:#E8C7C8;color:#592C35;border-color:#B76E79}
 @media print{.response-save-toast,.response-status{display:none!important}}
+
+/* Clear only the selected highlight, beside the color choices. */
+.highlight-bar .unhighlight-picker{font:inherit;font-size:.9rem;font-weight:650;min-height:44px;padding:7px 12px;border:1px solid #98A993;border-radius:12px;background:#F7F4EE;color:#33483B;cursor:pointer}
+.highlight-bar .unhighlight-picker:hover{background:#E2E9DF;border-color:#33483B}
+.highlight-bar .unhighlight-picker:focus-visible{outline:3px solid #33483B;outline-offset:2px}
+.highlight-bar .unhighlight-picker:disabled{opacity:.65;cursor:wait}
+.highlight-bar .unhighlight-picker[hidden]{display:none!important}

@@ -10,7 +10,7 @@
   const complete = $("#mark-complete");
   const notes = $("#notes-list");
   const notesPanel = $("#my-notes");
-  let noteRows = [], repaintNotes = () => {};
+  let noteRows = [];
   const guestKey = "lhl-workbook-v1:progress";
   const progress = "lhl_workbook_progress";
   const highlights = "lhl_workbook_highlights";
@@ -430,9 +430,6 @@
       if (batch.length < 200) return rows;
     }
   }
-  async function removeNote(id) {
-    await checked(table(highlights).delete().eq("user_id",user.id).eq("id",id).select("id").single());
-  }
   const lessonNames = {
     "copyright-and-disclaimer":"Copyright and Disclaimer","welcome-to-new-creation":"Welcome to NEW CREATION",
     "your-starting-point":"Your starting point","your-eleven-unit-journey":"Your eleven-unit journey",
@@ -459,18 +456,7 @@
       const quote = element("mark",row.passage,"ink-" + row.color);
       const p = element("p","");
       p.append(quote);
-      const remove = button("Remove highlight",async () => {
-        if (!confirm("Remove this highlight from your lesson and My Notes?")) return;
-        remove.disabled = true;
-        try {
-          await removeNote(row.id);
-          const index = noteRows.findIndex(r => r.id === row.id);
-          if (index >= 0) noteRows.splice(index,1);
-          repaintNotes();
-          showNotes(noteRows);
-        } catch { remove.disabled = false; remove.textContent = "Could not remove. Retry"; }
-      });
-      card.append(link,p,remove);
+      card.append(link,p);
       notes.append(card);
     }
   }
@@ -485,7 +471,7 @@
   function annotate() {
     const root = $("main.lesson");
     if (!root) return;
-    const tip = element("p","Select lesson text to highlight it.","highlight-tip");
+    const tip = element("p","Select lesson text to highlight or unhighlight it.","highlight-tip");
     $(".crumb").after(tip);
     // Index only static lesson text. Form values and changing UI are excluded.
     const walker = document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -506,13 +492,35 @@
       range.setEnd(last.node,b-last.start);
       return range;
     }
-    function anchor(row) {
+    function anchorOffsets(row) {
       let a = row.start_offset;
       if (text.slice(a,row.end_offset) !== row.passage) {
         a = text.indexOf(row.passage);
         if (a < 0 || a !== text.lastIndexOf(row.passage)) return;
       }
-      return getRange(a,a+row.passage.length);
+      return {a,b:a+row.passage.length};
+    }
+    function anchor(row) {
+      const offsets = anchorOffsets(row);
+      return offsets && getRange(offsets.a,offsets.b);
+    }
+    // Only highlights intersecting the actual selected text should change.
+    function clearPlan(selection) {
+      const originals = [], replacements = [];
+      if (!selection) return {originals,replacements};
+      const {start_offset:start,end_offset:end} = selection;
+      for (const row of noteRows) {
+        if (row.lesson_slug !== page || !colors.includes(row.color)) continue;
+        const offsets = anchorOffsets(row);
+        if (!offsets || offsets.a >= end || offsets.b <= start) continue;
+        const {a,b} = offsets;
+        originals.push({id:row.id,start_offset:row.start_offset,end_offset:row.end_offset,passage:row.passage,color:row.color});
+        // Keep any portions before and after the selection with their original color.
+        for (const [left,right] of [[a,Math.min(start,b)],[Math.max(end,a),b]]) {
+          if (right > left) replacements.push({start_offset:left,end_offset:right,passage:text.slice(left,right),color:row.color,created_at:row.created_at});
+        }
+      }
+      return {originals,replacements};
     }
     function paint() {
       if (!CSS.highlights) {
@@ -532,7 +540,6 @@
       for (const d of root.querySelectorAll("details")) if (range.intersectsNode(d)) d.open = true;
       requestAnimationFrame(() => window.scrollBy(0,range.getBoundingClientRect().top-innerHeight/3));
     }
-    repaintNotes = paint;
     paint();
     jump();
     window.addEventListener("hashchange",jump);
@@ -573,6 +580,37 @@
       b.setAttribute("aria-label",label);
       bar.append(b);
     }
+    async function unhighlight() {
+      if (!chosen || sending) return;
+      const {originals,replacements} = clearPlan(chosen);
+      if (!originals.length) return;
+      sending = true;
+      clearButton.disabled = true;
+      feedback.textContent = "Removing highlight…";
+      try {
+        // The database removes affected highlights and preserves any unselected
+        // portions in one transaction, scoped to this signed-in user's lesson.
+        const rows = await checked(client.rpc("lhl_clear_workbook_highlight",{
+          p_lesson:page,p_originals:originals,p_replacements:replacements
+        }));
+        const removed = new Set(originals.map(row => row.id));
+        const updated = new Set(rows.map(row => row.id));
+        noteRows = [...rows,...noteRows.filter(row => !removed.has(row.id) && !updated.has(row.id))]
+          .sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+        paint();
+        showNotes(noteRows);
+        close();
+      } catch {
+        feedback.textContent = "Could not clear highlight. Try again or reload the lesson.";
+      } finally {
+        sending = false;
+        clearButton.disabled = false;
+      }
+    }
+    const clearButton = button("Unhighlight",unhighlight,"unhighlight-picker");
+    clearButton.title = "Clear highlighting from the selected text";
+    clearButton.hidden = true;
+    bar.append(clearButton);
     const cancel = button("×",close,"close-picker");
     cancel.setAttribute("aria-label","Close highlighter");
     bar.append(cancel,feedback);
@@ -601,6 +639,7 @@
       }
       if (!passage.trim()) { chosen = null; bar.hidden = true; return; }
       chosen = {start_offset:start,end_offset:end,passage};
+      clearButton.hidden = !clearPlan(chosen).originals.length;
       feedback.textContent = "";
       bar.hidden = false;
       // Docked to the bottom by CSS, away from the native selection menu.
