@@ -42,17 +42,28 @@
     callbackParams.get("error") || hashParams.get("error") ||
     callbackParams.get("error_description") || hashParams.get("error_description");
   const hasCallback = !!(callbackCode || tokenHash || callbackError || hashParams.has("access_token"));
-  let verificationMessage = "";
+  let verificationMessage = "", recoveryFlow = false, tokenConsumed = false, authAction = false;
+  const callbackType = callbackParams.get("type") || hashParams.get("type");
   let client, user, leaving = false, redirecting = false;
   if (login && hasCallback) history.replaceState(null,"","/welcome/login");
-  function authMessage(error) {
+  function authMessage(error, action = "callback") {
     const code = String(error?.code || error?.name || error || "").toLowerCase();
-    if (/expired|otp_expired/.test(code)) return "This sign-in link or code has expired or already been used. Request a new one.";
-    if (/pkce|verifier|flow_state|bad_code/.test(code)) return "This link was opened in a different browser, or the sign-in attempt expired. Request a new link in this browser, or enter the email code if provided.";
-    if (/over_email_send_rate_limit/.test(code)) return "The email delivery service has reached its sending limit. If you already received a sign-in email, use its latest link or code. Otherwise, try again once email delivery is available.";
-    if (/over_request_rate_limit|rate_limit|429/.test(code) || error?.status === 429) return "Please allow at least 60 seconds between email requests. Use the most recent email you received, or try again shortly.";
-    if (/access_denied/.test(code)) return "Sign-in was canceled or denied. Please try again.";
-    return "We couldn't verify your sign-in. Request a fresh link or try signing in with Google.";
+    if (/over_email_send_rate_limit|email_address_not_authorized|smtp/.test(code)) return "Email delivery is currently unavailable or has reached its limit. Password sign-in still works. If you need to confirm or recover your account, use the latest email you received or contact Brittany.";
+    if (/over_request_rate_limit|rate_limit|429/.test(code) || error?.status === 429) return "Too many attempts. Please wait a moment and try again.";
+    if (/email_not_confirmed/.test(code)) return "Confirm your email address before signing in. If you cannot receive your confirmation email, contact Brittany.";
+    if (/invalid_credentials|invalid_grant/.test(code)) return "That email or password didn't work. Check your details or use Forgot password.";
+    if (/weak_password/.test(code)) return "Choose a stronger password with at least 12 characters, including uppercase and lowercase letters, a number, and a symbol.";
+    if (/same_password/.test(code)) return "Choose a different new password.";
+    if (/current_password|reauthentication|reauth/.test(code)) return "For your security, enter your current password if you have one. If needed, sign in again using your current method, or use account recovery to set a new password.";
+    if (/signup_disabled/.test(code)) return "New account registration is currently unavailable.";
+    if (/user_already_exists|email_exists/.test(code)) return "Unable to create an account. If you already have one, sign in or use Forgot password.";
+    if (/expired|otp_expired|pkce|verifier|flow_state|bad_code/.test(code)) return "This confirmation or recovery link is expired, already used, or was opened in another browser. Start again in this browser.";
+    if (/access_denied/.test(code)) return "The request was canceled or denied. Please try again.";
+    if (action === "signin") return "Unable to sign in. Check your email and password, then try again.";
+    if (action === "signup") return "Unable to create your account. If you already have an account, try signing in. Otherwise, check your connection and try again.";
+    if (action === "recover") return "Unable to request account recovery right now. Try again later or contact Brittany.";
+    if (action === "password") return "Unable to save your password. Check your connection and try again, or use account recovery.";
+    return "We couldn't verify this link. Return to sign in or request password recovery.";
   }
   const table = name => client.from(name);
   const own = name => table(name).select("*").eq("user_id",user.id);
@@ -87,32 +98,39 @@
       flowType:"pkce",persistSession:true,autoRefreshToken:true,
       detectSessionInUrl:false,storageKey:"lhl-workbook-auth-v1"
     }});
-    if (login && hasCallback) {
-      if (callbackError) verificationMessage = authMessage(callbackError);
-      else if (callbackCode) {
-        try {
-          const flowId = callbackParams.get("sb_flow_id");
-          const result = await checked(client.auth.exchangeCodeForSession(callbackCode, flowId ? {flowId} : undefined));
-          if (result?.session) { user = result.session.user; redirecting = true; location.replace("/welcome"); return; }
-          verificationMessage = authMessage();
-        } catch (error) { verificationMessage = authMessage(error); }
-      } else if (hashParams.has("access_token")) {
-        verificationMessage = "This older sign-in link is not supported. Request a fresh link or use your email code.";
-      }
-    }
-    const {data,error} = await client.auth.getSession();
-    if (error) throw error;
-    user = data.session?.user;
-    // Refreshing an access token does not require a new login or a page reload.
-    // Let Supabase maintain its persistent session and only reload on a real account change.
+    let initializing = true;
+    let recoveryEvent = false;
+    // The SDK owns persistent sessions and refresh tokens. Do not reload the
+    // page when one of our own auth requests is being handled by the UI.
     client.auth.onAuthStateChange((event,session) => {
-      if (leaving || redirecting || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return;
+      if (event === "PASSWORD_RECOVERY" && login && hasCallback) recoveryEvent = true;
+      if (initializing || authAction || leaving || redirecting || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") return;
       if (session?.user?.id === user?.id) return;
       if (event === "SIGNED_OUT" || (session?.user && session.user.id !== user?.id)) {
         if (login && session) location.replace("/welcome");
         else location.reload();
       }
     });
+    if (login && hasCallback) {
+      if (callbackError) verificationMessage = authMessage(callbackError);
+      else if (callbackCode) {
+        try {
+          const flowId = callbackParams.get("sb_flow_id");
+          const result = await checked(client.auth.exchangeCodeForSession(callbackCode, flowId ? {flowId} : undefined));
+          if (result?.session) {
+            user = result.session.user;
+            recoveryFlow = recoveryEvent || /recovery/i.test(result.redirectType || "") || callbackType === "recovery";
+            if (!recoveryFlow) { redirecting = true; location.replace("/welcome"); return; }
+          } else verificationMessage = authMessage();
+        } catch (error) { verificationMessage = authMessage(error); }
+      } else if (hashParams.has("access_token")) {
+        verificationMessage = "This older email link is not supported. Return to sign in or request a new password recovery link.";
+      }
+    }
+    const {data,error} = await client.auth.getSession();
+    if (error) throw error;
+    user = data.session?.user;
+    initializing = false;
   }
   async function signOut() {
     leaving = true;
@@ -141,97 +159,174 @@
   }
   function showLogin() {
     const status = $("#auth-status");
-    function clearSentStyle() { status.classList.remove("auth-email-sent"); }
-    function showEmailSent() {
-      const heading = element("strong","Check your inbox!","email-sent-heading");
-      const instructions = element("span","Open your sign-in link in this browser, or enter the verification code below if your email includes one.","email-sent-instructions");
-      const hint = element("span","Can't find the email? Check your spam or junk folder.","email-sent-hint");
-      status.classList.add("auth-email-sent");
-      status.hidden = false;
-      status.replaceChildren(heading,instructions,hint);
-      const rect = status.getBoundingClientRect();
-      if (rect.top < 0 || rect.bottom > window.innerHeight) {
-        status.scrollIntoView({block:"center",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-      }
+    const redirectTo = location.origin + "/welcome/login";
+    const display = (text, tone = "") => {
+      status.textContent = text;
+      status.hidden = !text;
+      status.classList.toggle("auth-error",tone === "error");
+      status.classList.toggle("auth-email-sent",tone === "email");
+      if (text && tone) status.scrollIntoView({block:"nearest"});
+    };
+    const strongPassword = value => value.length >= 12 && /[A-Z]/.test(value) && /[a-z]/.test(value) && /[0-9]/.test(value) && /[^A-Za-z0-9\s]/.test(value);
+    const strengthMessage = "Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.";
+    const dashboardRedirect = () => { redirecting = true; location.replace("/welcome"); };
+    for (const toggle of document.querySelectorAll("[data-password-toggle]")) {
+      const input = document.getElementById(toggle.dataset.passwordToggle);
+      toggle.onclick = () => {
+        const visible = input.type === "password";
+        input.type = visible ? "text" : "password";
+        toggle.textContent = visible ? "Hide" : "Show";
+        toggle.setAttribute("aria-pressed",String(visible));
+      };
     }
-    // A deliberate click prevents automatic link previews from redeeming email tokens.
-    if (tokenHash && !callbackError && !user) {
-      status.hidden = false;
-      status.textContent = "Your email link is ready. Confirm to sign in.";
-      const verify = button("Confirm sign-in",async () => {
+
+    // Confirmation/recovery tokens are redeemed only on an explicit click.
+    if (tokenHash && !tokenConsumed && !callbackError) {
+      $("#auth-methods").hidden = true;
+      $("#auth-account").hidden = true;
+      $("#auth-title").textContent = callbackType === "recovery" ? "Reset your password" : "Confirm your email";
+      $(".auth-lead").textContent = "Confirm this email request to continue.";
+      display("Your email link is ready.");
+      const verify = button("Confirm and continue",async () => {
         verify.disabled = true;
+        authAction = true;
         try {
-          const result = await checked(client.auth.verifyOtp({token_hash:tokenHash,type:"email"}));
+          const type = callbackType === "recovery" ? "recovery" : "email";
+          const result = await checked(client.auth.verifyOtp({token_hash:tokenHash,type}));
           if (!result?.session) throw Error("No session");
-          location.replace("/welcome");
+          if (type === "recovery") {
+            user = result.session.user;
+            recoveryFlow = true;
+            tokenConsumed = true;
+            verify.remove();
+            if (!panel?.querySelector(".workbook-exit")) accountMenu();
+            showLogin();
+          } else dashboardRedirect();
         } catch (error) {
-          status.textContent = authMessage(error);
+          display(authMessage(error),"error");
           verify.remove();
-          // An expired confirmation must not leave the email controls disabled.
-          const retry = element("a","Request a new sign-in link","button secondary auth-button");
+          const retry = element("a","Return to sign in","button secondary auth-button");
           retry.href = "/welcome/login";
           status.after(retry);
-        }
+        } finally { authAction = false; }
       },"button auth-button");
       status.after(verify);
       return;
     }
     if (user) {
-      if (!verificationMessage && hasCallback) return location.replace("/welcome");
-      $("#auth-title").textContent = "My Account";
-      document.title = "My Account | NEW CREATION Workbook";
-      for (const n of document.querySelectorAll(".auth-lead,#auth-methods,.auth-card > .auth-small,.auth-card > .auth-back,#auth-status")) n.hidden = true;
+      $("#auth-title").textContent = recoveryFlow ? "Reset your password" : "My Account";
+      document.title = (recoveryFlow ? "Reset password" : "My Account") + " | NEW CREATION Workbook";
+      for (const n of document.querySelectorAll(".auth-lead,#auth-methods,.auth-card > .auth-small,.auth-card > .auth-back")) n.hidden = true;
       $("#auth-account").hidden = false;
-      $("#account-email").textContent = user.email;
+      $("#account-email").textContent = user.email || "";
       $("#sign-out").onclick = signOut;
-      if (verificationMessage) { status.hidden = false; status.textContent = verificationMessage; }
+      $("#password-heading").textContent = recoveryFlow ? "Choose a new password" : "Set or change your password";
+      $("#current-password-wrap").hidden = recoveryFlow;
+      $("#current-password").disabled = recoveryFlow;
+      display(recoveryFlow ? "Your email has been verified. Choose a new password below." : verificationMessage, verificationMessage ? "error" : "");
+      const form = $("#account-password-form");
+      const current = $("#current-password"), password = $("#new-password"), confirm = $("#confirm-new-password");
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (authAction) return;
+        if (!strongPassword(password.value)) return display(strengthMessage,"error");
+        if (password.value !== confirm.value) return display("Your passwords do not match.","error");
+        const values = {password:password.value};
+        if (!recoveryFlow && current.value) values.current_password = current.value;
+        authAction = true;
+        const fields = [...form.querySelectorAll("input,button")];
+        fields.forEach(n => n.disabled = true);
+        display("Saving your password…");
+        try {
+          await checked(client.auth.updateUser(values));
+          current.value = password.value = confirm.value = "";
+          recoveryFlow = false;
+          $("#current-password-wrap").hidden = false;
+          $("#auth-title").textContent = "My Account";
+          $("#password-heading").textContent = "Set or change your password";
+          document.title = "My Account | NEW CREATION Workbook";
+          display("Your password has been saved. You can now use your email and password to sign in.");
+        } catch (error) { display(authMessage(error,"password"),"error"); }
+        finally { authAction = false; fields.forEach(n => n.disabled = false); current.disabled = recoveryFlow; }
+      };
       return;
     }
-    status.textContent = verificationMessage;
-    status.hidden = !verificationMessage;
-    const email = $("#auth-email");
-    const google = $("#google-login");
-    const codeForm = $("#email-code-form");
-    const codeInput = $("#auth-code");
-    const codeDetails = $("#email-code-details");
-    const codeSubmit = $("#verify-code");
-    let submitting = false;
-    const busy = value => { submitting = value; email.disabled = google.disabled = $("#email-submit").disabled = codeInput.disabled = codeSubmit.disabled = value; };
-    if (verificationMessage) codeDetails.open = true;
-    codeForm.onsubmit = async event => {
-      event.preventDefault();
-      if (submitting || !email.reportValidity()) return;
-      clearSentStyle();
-      const token = codeInput.value.trim();
-      if (!/^\d{6,10}$/.test(token)) { status.hidden = false; status.textContent = "Enter the numeric code from your email."; return; }
-      busy(true); status.hidden = false; status.textContent = "Verifying your code…";
-      try {
-        const result = await checked(client.auth.verifyOtp({email:email.value.trim(),token,type:"email"}));
-        if (!result?.session) throw Error("No session");
-        location.replace("/welcome");
-      } catch (error) { status.textContent = authMessage(error); }
-      finally { busy(false); }
-    };
-    busy(false);
-    async function start(provider) {
-      if (submitting) return;
-      clearSentStyle();
-      busy(true);
-      status.hidden = false;
-      status.textContent = provider ? "Opening Google…" : "Sending your sign-in link…";
-      const redirectTo = location.origin + "/welcome/login";
-      try {
-        if (provider) await checked(client.auth.signInWithOAuth({provider:"google",options:{redirectTo}}));
-        else {
-          await checked(client.auth.signInWithOtp({email:email.value.trim(), options:{emailRedirectTo:redirectTo,shouldCreateUser:true}}));
-          codeDetails.open = true;
-          showEmailSent();
-        }
-      } catch (error) { status.textContent = authMessage(error); }
-      finally { busy(false); }
+
+    const form = $("#email-login"), email = $("#auth-email"), password = $("#auth-password"), confirm = $("#auth-confirm-password");
+    const signIn = $("#mode-signin"), signUp = $("#mode-signup"), forgot = $("#forgot-password"), google = $("#google-login"), submit = $("#email-submit");
+    let mode = "signin";
+    function setMode(next, clear = true) {
+      mode = next;
+      const signup = mode === "signup", recover = mode === "recover";
+      signIn.setAttribute("aria-pressed",String(mode === "signin"));
+      signUp.setAttribute("aria-pressed",String(signup));
+      $("#auth-title").textContent = signup ? "Create your account." : recover ? "Reset your password." : "Welcome back.";
+      $(".auth-lead").textContent = signup ? "Create a free account to save your workbook journey." : recover ? "Enter your account email to request a password reset." : "Sign in with your email and password to pick up where you left off.";
+      $("#password-wrap").hidden = recover;
+      password.disabled = recover;
+      password.required = !recover;
+      password.autocomplete = signup ? "new-password" : "current-password";
+      $("#confirm-password-wrap").hidden = !signup;
+      confirm.disabled = !signup;
+      confirm.required = signup;
+      $("#password-rules").hidden = !signup;
+      forgot.hidden = mode !== "signin";
+      $("#google-section").hidden = recover;
+      $("#back-to-signin").hidden = !recover;
+      submit.textContent = signup ? "Create free account" : recover ? "Send reset email" : "Sign in";
+      if (clear) { password.value = confirm.value = ""; display(""); }
     }
-    google.onclick = () => start(true);
-    $("#email-login").onsubmit = event => { event.preventDefault(); start(false); };
+    function busy(value) {
+      authAction = value;
+      for (const field of $("#auth-methods").querySelectorAll("button,input")) field.disabled = value;
+      if (!value) {
+        password.disabled = mode === "recover";
+        confirm.disabled = mode !== "signup";
+      }
+    }
+    setMode("signin",false);
+    busy(false);
+    display(verificationMessage,verificationMessage ? "error" : "");
+    signIn.onclick = () => setMode("signin");
+    signUp.onclick = () => setMode("signup");
+    forgot.onclick = () => setMode("recover");
+    $("#back-to-signin").onclick = () => setMode("signin");
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (authAction || !form.reportValidity()) return;
+      const address = email.value.trim();
+      if (mode === "signup" && !strongPassword(password.value)) return display(strengthMessage,"error");
+      if (mode === "signup" && password.value !== confirm.value) return display("Your passwords do not match.","error");
+      busy(true);
+      display(mode === "signup" ? "Creating your account…" : mode === "recover" ? "Requesting password recovery…" : "Signing in…");
+      try {
+        if (mode === "recover") {
+          await checked(client.auth.resetPasswordForEmail(address,{redirectTo}));
+          display("Check your inbox for a password reset link if this email has an account and email delivery is available. Open it in this browser. If no email arrives, check spam or contact Brittany.","email");
+        } else if (mode === "signup") {
+          const result = await checked(client.auth.signUp({email:address,password:password.value,options:{emailRedirectTo:redirectTo}}));
+          password.value = confirm.value = "";
+          if (result?.session) dashboardRedirect();
+          else {
+            setMode("signin",false);
+            display("Check your inbox to confirm your email before signing in. Open the confirmation link in this browser. If no email arrives, check spam or contact Brittany.","email");
+          }
+        } else {
+          const result = await checked(client.auth.signInWithPassword({email:address,password:password.value}));
+          if (!result?.session) throw Error("No session");
+          password.value = "";
+          dashboardRedirect();
+        }
+      } catch (error) { display(authMessage(error,mode),"error"); }
+      finally { if (!redirecting) busy(false); }
+    };
+    google.onclick = async () => {
+      if (authAction) return;
+      busy(true);
+      display("Opening Google…");
+      try { await checked(client.auth.signInWithOAuth({provider:"google",options:{redirectTo}})); }
+      catch (error) { display(authMessage(error),"error"); busy(false); }
+    };
   }
   function renderDashboard(state) {
     const done = tiles.filter(t => state.done.includes(t.dataset.slug));
@@ -564,7 +659,7 @@
     if (login) {
       const status = $("#auth-status");
       status.hidden = false;
-      status.textContent = "We couldn't check your existing sign-in. Reconnect and retry; you do not need to request another email yet.";
+      status.textContent = "We couldn't check your existing sign-in. Reconnect and retry; your saved progress is unchanged.";
       status.after(button("Retry connection",()=>location.reload(),"button auth-button"));
     } else {
       message.textContent = "We couldn't check your account connection. Your saved progress is unchanged.";
