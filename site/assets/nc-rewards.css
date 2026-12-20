@@ -38,21 +38,32 @@
 .nc-xp-summary strong{color:#e6d6b2;font-size:1.25rem}
 .nc-xp-summary a{color:white;margin-left:auto;font-weight:700;text-underline-offset:4px}
 .nc-xp-summary [hidden]{display:none}
-.nc-unit{position:relative;min-width:0;display:flex;flex-direction:column}
-.nc-unit .tile{flex:1;padding-bottom:78px}
+.nc-unit{
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  background:#eff3ed;border:1px solid #98a993;border-radius:var(--radius);
+  box-shadow:var(--shadow)
+}
+.nc-unit .tile[data-unit]{
+  flex:1;min-height:0;background:transparent;border:0;box-shadow:none;
+  border-radius:0;padding-bottom:14px
+}
+.nc-unit .tile:focus-visible{outline-offset:-5px}
 .nc-unit .status[hidden]{display:none}
-.nc-unit-meter{position:absolute;z-index:1;bottom:0;left:0;width:100%;padding:12px 20px 22px;box-sizing:border-box;cursor:default;color:#33483b}
+.nc-unit-meter{
+  margin:auto 22px 20px;padding-top:12px;border-top:1px solid #33483b26;
+  cursor:default;color:#33483b
+}
 .nc-unit-label{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.83rem;line-height:1.4;font-weight:600}
 .nc-unit-label strong{font-size:.97rem;font-variant-numeric:tabular-nums}
 .nc-unit-meter progress{appearance:none;display:block;width:100%;height:10px;border:0;border-radius:10px;overflow:hidden;margin:8px 0 0;background:#33483b24;color:#33483b;accent-color:#33483b}
 .nc-unit-meter progress::-webkit-progress-bar{background:transparent}
 .nc-unit-meter progress::-webkit-progress-value{background:#33483b;border-radius:10px}
 .nc-unit-meter progress::-moz-progress-bar{background:#33483b;border-radius:10px}
-.nc-unit:nth-child(5n+2) .tile{background:#faf1ef;border-color:#e8c7c8}
-.nc-unit:nth-child(5n+3) .tile{background:#f8f1df;border-color:#e6d6b2}
-.nc-unit:nth-child(5n+4) .tile{background:#eee7df;border-color:#cdbdaf}
-.nc-unit:nth-child(5n) .tile{background:#f7f4ee;border-color:#c79b4a}
+.nc-unit:nth-child(5n+2){background:#faf1ef;border-color:#e8c7c8}
+.nc-unit:nth-child(5n+3){background:#f8f1df;border-color:#e6d6b2}
+.nc-unit:nth-child(5n+4){background:#eee7df;border-color:#cdbdaf}
+.nc-unit:nth-child(5n){background:#f7f4ee;border-color:#c79b4a}
 .nc-topic-reward:hover:not(:disabled){box-shadow:0 0 0 2px #33483b}
 .nc-topic-reward[aria-pressed="true"]{background:#33483b;color:#fff;border-color:#33483b}
 .nc-prize{font-weight:700;color:#33483b}
-@media(max-width:540px){.nc-xp-summary a{margin-left:0;width:100%}.nc-unit .tile{padding-bottom:80px}}
+@media(max-width:540px){.nc-xp-summary a{margin-left:0;width:100%}.nc-unit-meter{margin:0 16px 16px}}

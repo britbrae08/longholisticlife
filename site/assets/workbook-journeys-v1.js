@@ -81,31 +81,49 @@
   main.classList.add("journey-enhanced");
   map.hidden = false;
 
-  // Lay the trail underneath all stop markers using their actual responsive positions.
-  const legs = markers.slice(1).map(()=>{
-    const leg = document.createElement("span");
-    leg.className = "journey-leg";
-    route.append(leg);
-    return leg;
+  // Trace the real marker centers after the responsive grid settles.
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('focusable','false');
+  const layers = ['edge','sand','dots'].map(name=>{
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('class','trail-'+name);
+    svg.append(path);
+    return path;
   });
+  route.replaceChildren(svg);
   function draw() {
     const area = route.getBoundingClientRect();
+    if (!area.width || !area.height) return;
     const points = markers.map(marker=>{
       const rect = marker.getBoundingClientRect();
       return [rect.left-area.left+rect.width/2,rect.top-area.top+rect.height/2];
     });
-    legs.forEach((leg,index)=>{
-      const [x,y] = points[index], [nextX,nextY] = points[index+1];
-      const dx = nextX-x, dy = nextY-y;
-      leg.style.left = x+"px";
-      leg.style.top = (y-2)+"px";
-      leg.style.width = Math.hypot(dx,dy)+"px";
-      leg.style.transform = "rotate("+Math.atan2(dy,dx)+"rad)";
-    });
+    const cell=links[0].parentElement.getBoundingClientRect().width;
+    let d='M'+points[0].join(' ');
+    for(let i=1;i<points.length;i++){
+      const [x,y]=points[i-1], [u,v]=points[i];
+      const dx=u-x,dy=v-y;
+      if(Math.abs(dx)<cell*.25){
+        // Swing around the side of the label on vertical turns.
+        const side=x<area.width/2?-1:1;
+        const bend=side*Math.min(cell*.67,100);
+        d+=' C '+[x+bend,y,u+bend,v,u,v].join(' ');
+      }else if(Math.abs(dy)<30){
+        const rise=(i%2?-1:1)*Math.min(39,Math.abs(dx)*.25);
+        d+=' C '+[x+dx*.32,y+rise,u-dx*.32,v+rise,u,v].join(' ');
+      }else{
+        d+=' C '+[x+dx*.65,y,u-dx*.65,v,u,v].join(' ');
+      }
+    }
+    layers.forEach(path=>path.setAttribute('d',d));
   }
   draw();
-  if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(map.querySelector(".journey-board"));
-  else window.addEventListener("resize",draw);
-  if (document.fonts) document.fonts.ready.then(draw);
+  if(typeof ResizeObserver==='function'){
+    const resize=new ResizeObserver(draw);
+    resize.observe(route);
+    links.forEach(link=>resize.observe(link));
+  }
+  window.addEventListener('resize',draw);
+  if(document.fonts)document.fonts.ready.then(draw);
   if(stops.some(stop=>"#"+stop.id===location.hash)) fromHash();
 })();
