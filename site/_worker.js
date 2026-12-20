@@ -121,7 +121,7 @@ const unifiedFooter = `
     <a href="/">Home</a>
     <a href="/coaching/">Coaching</a>
     <a href="/new-creation/">NEW CREATION</a>
-    <a href="/workshop">Workshop</a>
+    
     <a href="/about/">About</a>
     <a href="/learn/">Resources</a>
   </nav>
