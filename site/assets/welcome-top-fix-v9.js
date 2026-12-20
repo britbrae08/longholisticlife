@@ -38,7 +38,7 @@
       header.innerHTML =
         '<div class="lhl-header-inner">' +
         '<a class="lhl-header-brand" href="/" aria-label="Long Holistic Life home"><img src="/lhl-logo.webp" alt="" width="58" height="58"><span><strong>Long Holistic Life</strong><small>Faith-centered whole-person wellness for women</small></span></a>' +
-        '<nav class="lhl-header-nav" aria-label="Main navigation"><a href="/coaching/">Coaching</a><a href="/new-creation/">NEW CREATION</a><a class="lhl-header-workshop" href="/workshop">Workshop</a><a href="/about/">About</a><a class="lhl-header-cta" href="https://calendly.com/brittany-longholisticlife/30min">Book a Call</a></nav>' +
+        '<nav class="lhl-header-nav" aria-label="Main navigation"><a href="/coaching/">Coaching</a><a href="/new-creation/">NEW CREATION</a><a href="/about/">About</a><a class="lhl-header-cta" href="https://calendly.com/brittany-longholisticlife/30min">Book a Call</a></nav>' +
         '</div>';
     }
 
@@ -47,7 +47,7 @@
       footer.className = "lhl-site-footer";
       footer.innerHTML =
         '<div class="lhl-footer-main">' +
-        '<nav class="lhl-footer-nav" aria-label="Explore Long Holistic Life"><a href="/">Home</a><a href="/coaching/">Coaching</a><a href="/new-creation/">NEW CREATION</a><a href="/workshop">Workshop</a><a href="/about/">About</a><a href="/learn/">Resources</a></nav>' +
+        '<nav class="lhl-footer-nav" aria-label="Explore Long Holistic Life"><a href="/">Home</a><a href="/coaching/">Coaching</a><a href="/new-creation/">NEW CREATION</a><a href="/about/">About</a><a href="/learn/">Resources</a></nav>' +
         '<div class="lhl-footer-brand-block"><a class="lhl-footer-logo" href="/" aria-label="Long Holistic Life home"><img src="/lhl-logo.webp" alt="" width="68" height="68"></a><a class="lhl-footer-brand-copy" href="/"><strong>Long Holistic Life</strong><span>Whole-person wellness for the body, mind, relationships, and spirit.</span></a></div>' +
         '<div class="lhl-footer-contact"><a class="lhl-footer-email" href="mailto:brittany@longholisticlife.com">brittany@longholisticlife.com</a><a class="lhl-footer-book" href="' +
         BOOKING_URL +
