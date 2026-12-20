@@ -641,7 +641,10 @@
     async function unhighlight() {
       if (!chosen || sending) return;
       const {originals,replacements} = clearPlan(chosen);
-      if (!originals.length) return;
+      if (!originals.length) {
+        feedback.textContent = "There’s no highlight on this selection.";
+        return;
+      }
       sending = true;
       clearButton.disabled = true;
       feedback.textContent = "Removing highlight…";
@@ -665,9 +668,9 @@
         clearButton.disabled = false;
       }
     }
-    const clearButton = button("Unhighlight",unhighlight,"unhighlight-picker");
+    const clearButton = button("",unhighlight,"unhighlight-picker");
+    clearButton.setAttribute("aria-label","Unhighlight selected text");
     clearButton.title = "Clear highlighting from the selected text";
-    clearButton.hidden = true;
     bar.append(clearButton);
     const cancel = button("×",close,"close-picker");
     cancel.setAttribute("aria-label","Close highlighter");
@@ -697,7 +700,6 @@
       }
       if (!passage.trim()) { chosen = null; bar.hidden = true; return; }
       chosen = {start_offset:start,end_offset:end,passage};
-      clearButton.hidden = !clearPlan(chosen).originals.length;
       feedback.textContent = "";
       bar.hidden = false;
       // Docked to the bottom by CSS, away from the native selection menu.
