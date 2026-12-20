@@ -34,9 +34,8 @@
   }
   const message = element("p","","workbook-status");
   message.setAttribute("role","status");
-  ($(".progress-card") || $(".crumb") || $("main")).after(message);
+  ($(".progress-card") || (dashboard && $(".hero")) || $(".crumb") || $("main")).after(message);
   if (complete) complete.disabled = true;
-  if (dashboard) $("#progress-count").textContent = "Loading progress…";
 
   // Capture callbacks before the SDK can consume or strip parameters.
   const callbackParams = new URLSearchParams(login ? location.search : "");
@@ -350,13 +349,6 @@
       t.querySelector(".status").textContent = yes ? "✓ Complete" :
         state.last === t.dataset.slug ? "In progress" : "Not started";
     }
-    $("#progress-count").textContent = done.length + " of " + tiles.length + " units completed";
-    $("#progress-meter").value = done.length;
-    const unfinished = tiles.filter(t => !done.includes(t));
-    const last = unfinished.find(t => t.dataset.slug === state.last);
-    const next = last || unfinished[0];
-    $("#resume").href = next?.href || "/welcome/workbook/your-30-90-day-continuation-plan";
-    $("#resume").textContent = next ? (last ? "Continue " : "Open ") + next.dataset.name : "Review continuation plan";
   }
   function offerImport(state) {
     const local = guest();
@@ -387,11 +379,12 @@
     if (journey || unit) rewards?.start(client,user,() => flushResponses());
     if (journey) {
       if (!rewards) throw Error("Journey unavailable");
-      const state = user ? (await checked(own(progress))).filter(r=>r.completed).map(r=>r.lesson_slug) : guest().done;
+      const history = user ? await checked(own(progress).order("last_opened_at",{ascending:false})) : null;
+      const state = history ? {done:history.filter(r=>r.completed).map(r=>r.lesson_slug),last:history[0]?.lesson_slug} : guest();
       // Only load keys of nonblank responses. Personal reflections stay in the workbook.
       const keys = user ? await checked(table(responses).select("lesson_slug,field_key")
         .eq("user_id",user.id).like("lesson_slug","unit-%").neq("response","")) : [];
-      rewards.overview(state,new Map(keys.map(r=>[r.lesson_slug+":"+r.field_key,true])));
+      rewards.overview(state.done,new Map(keys.map(r=>[r.lesson_slug+":"+r.field_key,true])),state.last);
       return;
     }
     if (!dashboard && !unit) return;
@@ -892,7 +885,6 @@
       message.textContent = "We couldn't check your account connection. Your saved progress is unchanged.";
       message.append(" ",button("Retry connection",()=>location.reload()));
       if (page==="journey") $("#well-status").textContent = "Please reconnect and reload to see your journey.";
-    if (dashboard) $("#progress-count").textContent = "Reconnecting to your progress";
       if (notes) notes.textContent = "Reconnect to view your saved highlights.";
     }
     return;
@@ -911,7 +903,6 @@
       $("#nc-rewards").hidden = true;
     }
     message.textContent = "Could not sync your progress. Reload to try again.";
-    if (dashboard) $("#progress-count").textContent = "Progress unavailable";
   });
   if (user) {
     installResponses();
