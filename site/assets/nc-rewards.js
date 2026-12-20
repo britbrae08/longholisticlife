@@ -198,5 +198,16 @@ function overview(completed,answers,lastSlug){
 if (['journey','dashboard'].includes(document.body.dataset.page)) {
  window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 }
-window.WellnessJourney={overview,start(c,u,f){flush=f;session(c,u)},snapshot};
+// One point per current answer field, checkpoint and final unit toggle.
+function unitProgress(slug,answers,finished) {
+ const unit=units.find(u=>u.s===slug);
+ if(!unit)return null;
+ const fields=unit.ends[unit.ends.length-1];
+ let count=finished?1:0;
+ for(let i=1;i<=fields;i++)if(answers.has(slug+':answer-'+i))count++;
+ for(let i=1;i<=unit.ends.length;i++)if(state.topics[slug+':topic-'+i]>0)count++;
+ const total=fields+unit.ends.length+1;
+ return {count,total,percent:Math.round(100*count/total)};
+}
+window.WellnessJourney={unitProgress,overview,start(c,u,f){flush=f;session(c,u)},snapshot};
 })();

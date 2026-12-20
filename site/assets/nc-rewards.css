@@ -40,7 +40,14 @@
 .nc-xp-summary [hidden]{display:none}
 .nc-unit{position:relative;min-width:0;display:flex;flex-direction:column}
 .nc-unit .tile{flex:1;padding-bottom:78px}
-.nc-unit>.nc-topic-reward{position:absolute;bottom:16px;left:16px;width:calc(100% - 32px);margin:0;z-index:1;border-radius:14px}
+.nc-unit .status[hidden]{display:none}
+.nc-unit-meter{position:absolute;z-index:1;bottom:0;left:0;width:100%;padding:12px 20px 22px;box-sizing:border-box;cursor:default;color:#33483b}
+.nc-unit-label{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:.83rem;line-height:1.4;font-weight:600}
+.nc-unit-label strong{font-size:.97rem;font-variant-numeric:tabular-nums}
+.nc-unit-meter progress{appearance:none;display:block;width:100%;height:10px;border:0;border-radius:10px;overflow:hidden;margin:8px 0 0;background:#33483b24;color:#33483b;accent-color:#33483b}
+.nc-unit-meter progress::-webkit-progress-bar{background:transparent}
+.nc-unit-meter progress::-webkit-progress-value{background:#33483b;border-radius:10px}
+.nc-unit-meter progress::-moz-progress-bar{background:#33483b;border-radius:10px}
 .nc-unit:nth-child(5n+2) .tile{background:#faf1ef;border-color:#e8c7c8}
 .nc-unit:nth-child(5n+3) .tile{background:#f8f1df;border-color:#e6d6b2}
 .nc-unit:nth-child(5n+4) .tile{background:#eee7df;border-color:#cdbdaf}

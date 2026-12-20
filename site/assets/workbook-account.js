@@ -341,13 +341,27 @@
       catch (error) { display(authMessage(error),"error"); busy(false); }
     };
   }
-  function renderDashboard(state) {
-    const done = tiles.filter(t => state.done.includes(t.dataset.slug));
-    for (const t of tiles) {
-      const yes = done.includes(t);
-      t.classList.toggle("done",yes);
-      t.querySelector(".status").textContent = yes ? "✓ Complete" :
-        state.last === t.dataset.slug ? "In progress" : "Not started";
+  function renderDashboard(state,answers) {
+    for(const tile of tiles) {
+      const slug=tile.dataset.slug;
+      const result=rewards.unitProgress(slug,answers,state.done.includes(slug));
+      if(!result) continue;
+      const {count,total,percent}=result;
+      tile.classList.toggle('done',count===total);
+      tile.querySelector('.status').hidden=true;
+      const wrap=element('div','','nc-unit');
+      const meter=element('div','','nc-unit-meter');
+      const label=element('div','','nc-unit-label');
+      label.append(element('span',count+' of '+total+' completed'),element('strong',percent+'%'));
+      const bar=element('progress');
+      bar.max=total;
+      bar.value=count;
+      bar.setAttribute('aria-label',tile.dataset.name+' progress');
+      bar.setAttribute('aria-valuetext',percent+'% · '+count+' of '+total+' completed');
+      meter.append(label,bar);
+      // The meter is outside the lesson link and has no action.
+      tile.before(wrap);
+      wrap.append(tile,meter);
     }
   }
   function offerImport(state) {
@@ -395,47 +409,22 @@
       state = {done:rows.filter(row => row.completed).map(row => row.lesson_slug),last:rows[0]?.lesson_slug};
     }
     if (dashboard) {
-      renderDashboard(state);
-      if (user) offerImport(state);
-      if (rewards) {
-        rewards.snapshot(state.done,new Map(),'dashboard');
-        for (const tile of tiles) {
-          const slug = tile.dataset.slug;
-          const wrap = element('div','','nc-unit');
-          const toggle = element('button','','nc-topic-reward');
-          toggle.type = 'button';
-          tile.before(wrap);
-          wrap.append(tile,toggle);
-          function syncTile() {
-            const on = state.done.includes(slug);
-            toggle.setAttribute('aria-pressed',String(on));
-            toggle.textContent = on ? '✓ Completed · Undo −100 XP' : 'Mark complete · +100 XP';
-            toggle.setAttribute('aria-label',tile.dataset.name + ' · ' + toggle.textContent);
-          }
-          syncTile();
-          toggle.onclick = async () => {
-            if (toggle.disabled) return;
-            const on = !state.done.includes(slug);
-            toggle.disabled = true;
-            try {
-              if (user) {
-                await checked(table(progress).upsert({
-                  user_id:user.id,lesson_slug:slug,completed:on,last_opened_at:new Date().toISOString()
-                },{onConflict:'user_id,lesson_slug'}));
-              } else state = guest();
-              state.done = state.done.filter(s=>s!==slug);
-              if (on) state.done.push(slug);
-              state.last = slug;
-              if (!user) localStorage.setItem(guestKey,JSON.stringify(state));
-              renderDashboard(state);
-              syncTile();
-              await rewards.snapshot(state.done,new Map(),'dashboard',true);
-            } catch {
-              message.textContent = 'Could not save unit progress. Please reload and try again.';
-            } finally { toggle.disabled = false; }
-          };
+      if (!rewards) throw Error("Journey unavailable");
+      // Only request field identifiers. Reflections stay on the lesson page.
+      let keys=[];
+      if (user) {
+        const query=()=>table(responses).select("lesson_slug,field_key")
+          .eq("user_id",user.id).like("lesson_slug","unit-%");
+        try {
+          keys=await checked(query().filter("response","match","[^[:space:]]"));
+        } catch {
+          keys=await checked(query().neq("response",""));
         }
       }
+      const answers=new Set(keys.map(row=>row.lesson_slug+":"+row.field_key));
+      await rewards.snapshot(state.done,new Map(),'dashboard');
+      renderDashboard(state,answers);
+      if (user) offerImport(state);
       return;
     }
     completedUnits = new Set(state.done);
