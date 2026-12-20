@@ -8,7 +8,7 @@
 <section class="progress-card" aria-labelledby="progress-title"><div><h2 id="progress-title">Your progress</h2>
 <p id="well-status" role="status">Loading your progress…</p></div>
 <a hidden class="button" id="well-next" href="/welcome">Return to workbook</a>
-<progress hidden id="well-meter" aria-label="Units completed" max="11" value="0"></progress></section>
+<progress hidden id="well-meter" aria-label="Overall XP progress"></progress></section>
 <section id="nc-rewards" class="nc-rewards" aria-label="Achievements and rewards"></section>
 </main><footer class="foot"><div class="shell"><span>© 2027 Brittany Roller · Long Holistic Life</span><a href="/welcome/workbook/copyright-and-disclaimer">Educational disclaimer</a><a href="/">LongHolisticLife.com</a><a href="mailto:brittany@longholisticlife.com">Contact Brittany</a></div></footer><dialog id="install-help" aria-labelledby="install-title">
   <img src="/assets/lhl-180.png" width="58" height="58" alt="">

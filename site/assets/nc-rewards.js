@@ -37,6 +37,22 @@ const MILESTONES = [
  [2500,'Fruitful Living','#A97734'],[3000,'Evergreen','#245646'],[3500,'Flourishing','#996096']
 ].map(([threshold,name,color])=>({threshold,name,color,id:'xp'+threshold,icon:'★',xp:0,desc:'Reach '+threshold.toLocaleString()+' XP'}));
 const ALL=[...MILESTONES,...LESSON,...RULES,...REAL];
+const checkpointValue=worksheet=>worksheet?25:5;
+// The answer boundaries advance only on worksheet checkpoints.
+const totalXP=units.reduce((sum,{ends})=>sum+ends.reduce((n,end,i)=>
+ n+checkpointValue(end>(ends[i-1]||0)),0),0)+ALL.reduce((sum,b)=>sum+b.xp,0);
+function renderOverallXP(earned){
+ const meter=document.getElementById('well-meter');
+ if(!meter)return;
+ const percent=Number((earned*100/totalXP).toFixed(1));
+ const label=earned.toLocaleString('en-US')+' of '+totalXP.toLocaleString('en-US')+' XP · '+percent+'%';
+ meter.max=totalXP;
+ meter.value=earned;
+ meter.setAttribute('aria-valuetext',label);
+ meter.hidden=false;
+ document.getElementById('well-status').textContent=label+
+   (user?' · '+rows.size+' saved responses':' · On this device');
+}
 const guestAwards='lhl-guest-awards-v1';
 function guestState(){try{return JSON.parse(localStorage.getItem(guestAwards))}catch{return null}}
 const META='lhl_journey_v1',levels=[[0,'New Beginnings'],[250,'Taking Root'],[750,'Growing Strong'],[1500,'In Bloom'],[2500,'Bearing Fruit']];
@@ -112,7 +128,7 @@ function snapshot(completed,answers,section,celebrate=false){
      const key=u.s+':topic-'+(i+1);
      if(!end||state.topics[key])return;
      for(let n=(u.ends[i-1]||0)+1;n<=end;n++)if(!filled(rows.get(u.s+':answer-'+n)))return;
-     state.topics[key]=25;bonus+=25;
+     state.topics[key]=checkpointValue(true);bonus+=state.topics[key];
    });
  }
  ready=true;
@@ -131,7 +147,7 @@ function renderLesson(){const section=document.body.dataset.page;if(!units.some(
  b.dataset.busy='1';b.disabled=true;
  try{
    if(!await flush()||token!==generation)return;
-   const xp=undo?state.topics[key]:p.querySelector('[data-answer]')?25:5;
+   const xp=undo?state.topics[key]:checkpointValue(p.querySelector('[data-answer]'));
    // Explicit opt-out prevents saved worksheet answers from rechecking on reload.
    if(!undo&&state.topics[key]>0)return;
    state.topics[key]=undo?-1:xp;
@@ -145,6 +161,7 @@ function tree(stage,skin){const scene=elem('div','nc-tree-scene stage-'+stage);s
 function countLabel(n,word){return n+' '+word+(n===1?'':'s')}
 function renderDashboard(){root=document.getElementById('nc-rewards');if(!root)return;const collectionOpen=root.querySelector('#nc-badge-collection')?.open||false,challengeOpen=root.querySelector('#nc-real-challenges')?.open||false;root.replaceChildren();const title=elem(document.getElementById('journey-title')?'h2':'h1','',document.getElementById('journey-title')?'Achievements & Rewards':'My Wellness Journey');root.append(title);if(!initialized||!ready){root.append(elem('p','muted','Loading your journey…'));return}if(!user){root.append(elem('p','muted','Your XP is saved on this device. Sign in to track account progress across devices.'));const link=elem('a','nc-reward-action','Sign in');link.href='/welcome/login';root.append(link);}
 const xp=points(),level=levels.reduce((i,l,j)=>xp>=l[0]?j:i,0),next=levels[level+1],unlocked=getUnlocked(),skin=unlocked.find(b=>b.id===state.skin),stage=done.size===11?4:done.size>=7?3:done.size>=2?2:xp>0?1:0;
+renderOverallXP(xp);
 const overview=elem('div','nc-rewards-overview'),garden=elem('div','nc-tree-garden'),stats=elem('div','nc-rewards-stats');garden.append(tree(stage,skin),elem('strong','',['Seed','Sprout','Young tree','Flourishing tree','Fruit-bearing tree'][stage]),elem('small','',skin?skin.name+' tree':'Original green tree'));
 stats.append(elem('span','nc-reward-level','Level '+(level+1)),elem('h3','',levels[level][1]),elem('p','nc-xp',xp.toLocaleString()+' XP'));const track=elem('div','nc-reward-track');track.setAttribute('role','progressbar');track.setAttribute('aria-label','Experience toward next level');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');const percent=next?Math.min(100,Math.round((xp-levels[level][0])/(next[0]-levels[level][0])*100)):100;track.setAttribute('aria-valuenow',percent);const fill=elem('div');fill.style.width=percent+'%';track.append(fill);stats.append(track,elem('p','muted',next?(next[0]-xp)+' XP to '+next[1]:'Highest wellness level reached'),elem('p','nc-reward-count',countLabel(Object.values(state.topics).filter(n=>n>0).length,'checkpoint')+' · '+countLabel(unlocked.length,'achievement')+' · '+done.size+'/11 units'));const target=MILESTONES.find(m=>m.threshold>xp);
 stats.append(elem('p','nc-prize',target?'Next tree color: '+target.name+' · '+(target.threshold-xp).toLocaleString()+' XP to go':'All XP colors unlocked!'));
@@ -199,15 +216,10 @@ function render(){renderLesson();renderUnitProgress();renderDashboard();renderSu
 async function downloadCertificate(name){const canvas=document.createElement('canvas');canvas.width=1584;canvas.height=1224;const g=canvas.getContext('2d');g.fillStyle='#fffdf7';g.fillRect(0,0,1584,1224);g.strokeStyle='#33483b';g.lineWidth=14;g.strokeRect(42,42,1500,1140);g.strokeStyle='#c79b4a';g.lineWidth=3;g.strokeRect(65,65,1454,1094);g.textAlign='center';const line=(t,y,size,color,font='Georgia')=>{g.fillStyle=color;g.font='bold '+size+'px '+font;g.fillText(t,792,y,1400)};line('LONG HOLISTIC LIFE',205,37,'#33483b','Arial');line('Certificate of Completion',365,74,'#33483b');line('Presented to',505,35,'#5b6970');line(name,660,84,'#33483b');line('For completing all eleven NEW CREATION units',790,39,'#33483b');line('NEW CREATION  •  Whole-person wellness rooted in faith',865,30,'#5b6970');line(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}),1000,30,'#33483b','Arial');const jpeg=new Uint8Array(await (await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.94))).arrayBuffer());const enc=new TextEncoder(),parts=[],offsets=[0];let length=0;const add=s=>{let a=typeof s==='string'?enc.encode(s):s;parts.push(a);length+=a.length};const obj=(i,s)=>{offsets[i]=length;add(i+' 0 obj\n'+s+'\nendobj\n')};add('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');offsets[4]=length;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1584 /Height 1224 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.length+' >>\nstream\n');add(jpeg);add('\nendstream\nendobj\n');const cmd='q 792 0 0 612 0 0 cm /Im0 Do Q\n';obj(5,'<< /Length '+cmd.length+' >>\nstream\n'+cmd+'endstream');const start=length;add('xref\n0 6\n0000000000 65535 f \n'+offsets.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');const url=URL.createObjectURL(new Blob(parts,{type:'application/pdf'}));const a=elem('a');a.href=url;a.download='NEW_CREATION_Certificate.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 
 function overview(completed,answers,lastSlug){
- const finished=units.filter(u=>completed.includes(u.s)).length;
  const last=units.find(u=>u.s===lastSlug&&!completed.includes(u.s));
  const next=last||units.find(u=>!completed.includes(u.s));
- const meter=document.getElementById('well-meter'), link=document.getElementById('well-next');
- meter.hidden=link.hidden=false;
- meter.value=finished;
- const message=finished===11?'You’ve completed all eleven units!':finished>=9?'You’re in the home stretch.':finished>=6?'You’re more than halfway there.':finished?'Keep going at your own pace.':'Start with one small step.';
- document.getElementById('well-status').textContent=finished+' of 11 units completed · '+Math.round(finished*100/11)+'%'+
-   (user?' · '+answers.size+' saved responses':' · On this device')+'. '+message;
+ const link=document.getElementById('well-next');
+ link.hidden=false;
  if(next){link.href='/welcome/workbook/'+next.s;link.textContent=(last?'Continue ':'Open ')+next.name}
  else {link.href='/welcome/workbook/your-30-90-day-continuation-plan';link.textContent='Review continuation plan'}
  snapshot(completed,answers);
