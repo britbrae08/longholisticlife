@@ -33,3 +33,19 @@
 .nc-topic-reward{min-height:44px;background:#f4e6c9}
 .wellness .nc-certificate input{margin-inline:0}.wellness .nc-tree-scene{max-width:100%}.wellness .nc-tree-garden{grid-template-columns:minmax(0,1fr)}.wellness .nc-reward-action{white-space:normal;max-width:100%}
 @media(max-width:400px){.wellness .nc-achievement-grid{grid-template-columns:1fr}}
+
+.nc-xp-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;background:#33483b;color:#f7f4ee;padding:16px 20px;margin:15px 0 20px;border-radius:16px;font-size:.95rem}
+.nc-xp-summary strong{color:#e6d6b2;font-size:1.25rem}
+.nc-xp-summary a{color:white;margin-left:auto;font-weight:700;text-underline-offset:4px}
+.nc-xp-summary [hidden]{display:none}
+.nc-unit{position:relative;min-width:0;display:flex;flex-direction:column}
+.nc-unit .tile{flex:1;padding-bottom:78px}
+.nc-unit>.nc-topic-reward{position:absolute;bottom:16px;left:16px;width:calc(100% - 32px);margin:0;z-index:1;border-radius:14px}
+.nc-unit:nth-child(5n+2) .tile{background:#faf1ef;border-color:#e8c7c8}
+.nc-unit:nth-child(5n+3) .tile{background:#f8f1df;border-color:#e6d6b2}
+.nc-unit:nth-child(5n+4) .tile{background:#eee7df;border-color:#cdbdaf}
+.nc-unit:nth-child(5n) .tile{background:#f7f4ee;border-color:#c79b4a}
+.nc-topic-reward:hover:not(:disabled){box-shadow:0 0 0 2px #33483b}
+.nc-topic-reward[aria-pressed="true"]{background:#33483b;color:#fff;border-color:#33483b}
+.nc-prize{font-weight:700;color:#33483b}
+@media(max-width:540px){.nc-xp-summary a{margin-left:0;width:100%}.nc-unit .tile{padding-bottom:80px}}

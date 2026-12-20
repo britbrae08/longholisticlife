@@ -372,11 +372,11 @@
   const rewards = window.WellnessJourney;
   let completedUnits, savedAnswers;
   function updateRewards(celebrate = false) {
-    if (user && unit && completedUnits && savedAnswers)
+    if (unit && completedUnits && savedAnswers)
       rewards?.snapshot(completedUnits,savedAnswers,page,celebrate);
   }
   async function track() {
-    if (journey || unit) rewards?.start(client,user,() => flushResponses());
+    if (journey || unit || dashboard) rewards?.start(client,user,() => flushResponses());
     if (journey) {
       if (!rewards) throw Error("Journey unavailable");
       const history = user ? await checked(own(progress).order("last_opened_at",{ascending:false})) : null;
@@ -397,16 +397,56 @@
     if (dashboard) {
       renderDashboard(state);
       if (user) offerImport(state);
+      if (rewards) {
+        rewards.snapshot(state.done,new Map(),'dashboard');
+        for (const tile of tiles) {
+          const slug = tile.dataset.slug;
+          const wrap = element('div','','nc-unit');
+          const toggle = element('button','','nc-topic-reward');
+          toggle.type = 'button';
+          tile.before(wrap);
+          wrap.append(tile,toggle);
+          function syncTile() {
+            const on = state.done.includes(slug);
+            toggle.setAttribute('aria-pressed',String(on));
+            toggle.textContent = on ? '✓ Completed · Undo −100 XP' : 'Mark complete · +100 XP';
+            toggle.setAttribute('aria-label',tile.dataset.name + ' · ' + toggle.textContent);
+          }
+          syncTile();
+          toggle.onclick = async () => {
+            if (toggle.disabled) return;
+            const on = !state.done.includes(slug);
+            toggle.disabled = true;
+            try {
+              if (user) {
+                await checked(table(progress).upsert({
+                  user_id:user.id,lesson_slug:slug,completed:on,last_opened_at:new Date().toISOString()
+                },{onConflict:'user_id,lesson_slug'}));
+              } else state = guest();
+              state.done = state.done.filter(s=>s!==slug);
+              if (on) state.done.push(slug);
+              state.last = slug;
+              if (!user) localStorage.setItem(guestKey,JSON.stringify(state));
+              renderDashboard(state);
+              syncTile();
+              await rewards.snapshot(state.done,new Map(),'dashboard',true);
+            } catch {
+              message.textContent = 'Could not save unit progress. Please reload and try again.';
+            } finally { toggle.disabled = false; }
+          };
+        }
+      }
       return;
     }
     completedUnits = new Set(state.done);
+    if (!user) savedAnswers = new Map();
     updateRewards();
     let done = state.done.includes(page);
     const row = {user_id:user?.id,lesson_slug:page};
     const stamp = () => new Date().toISOString();
     function sync() {
       complete.disabled = false;
-      complete.textContent = done ? "Mark as not completed" : "Mark unit complete";
+      complete.textContent = done ? "Undo unit completion · −100 XP" : "Mark unit complete · +100 XP";
       complete.setAttribute("aria-pressed",String(done));
       $("#complete-status").textContent = done ? "✓ Unit complete" : "Complete this unit when you are ready.";
     }
@@ -421,6 +461,7 @@
     complete.onclick = async () => {
       complete.disabled = true;
       try {
+        if (user && !await flushResponses()) { complete.disabled=false; return; }
         if (user) await checked(table(progress).upsert({...row,completed:!done,last_opened_at:stamp()},{onConflict:"user_id,lesson_slug"}));
         else {
           const local = guest();
