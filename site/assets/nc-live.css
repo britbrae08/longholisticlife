@@ -1,0 +1,37 @@
+.nc-live, .nc-live * {box-sizing:border-box}
+.nc-live[hidden],.nc-live [hidden]{display:none!important}
+section.nc-live {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,36%);
+  gap:clamp(24px,3vw,46px);align-items:center;
+  width:min(calc(100% - 32px),1112px);margin:32px auto;
+  padding:clamp(24px,3.6vw,48px);
+  border:1px solid #98a99380;border-radius:26px;
+  background:#e2e9df;color:#33483b;text-align:left;
+  font:normal 17px/1.55 Lato,Arial,sans-serif;
+}
+body[data-page="dashboard"] section.nc-live {width:100%;margin:0 auto 26px}
+.nc-live .nc-invite p,.nc-live .nc-clock p {margin:0;color:inherit;font:inherit}
+.nc-live .nc-invite .nc-kicker,.nc-live .nc-clock p {
+  font:700 12px/1.5 "DM Sans",Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+}
+.nc-live .nc-kicker::before {content:"";display:inline-block;width:29px;height:3px;background:#b76e79;vertical-align:middle;margin-right:10px}
+.nc-live .nc-invite h2 {
+  font:normal clamp(29px,3vw,40px)/1.13 "Playfair Display",Georgia,serif;
+  color:#33483b;letter-spacing:-.025em;margin:10px 0 16px;text-wrap:balance;
+}
+.nc-live .nc-invite ul {display:block;margin:18px 0 12px;padding:0 0 0 21px;list-style:disc}
+.nc-live .nc-invite li {display:list-item;margin:6px 0;padding:0 0 0 3px;font-weight:700;line-height:1.45}
+.nc-live .nc-invite li::marker {color:#b76e79}
+.nc-live .nc-invite .nc-note {font-size:15px;font-style:italic}
+.nc-live .nc-clock {background:#33483b;color:#f7f4ee;border-radius:20px;padding:28px 10px;text-align:center}
+.nc-live .nc-clock p {color:#e6d6b2;margin-bottom:17px}
+.nc-live [role="timer"] {display:grid;grid-template-columns:repeat(4,1fr)}
+.nc-live [role="timer"] div+div {border-left:1px solid #98a99380}
+.nc-live .nc-clock strong {display:block;color:#f7f4ee;font:600 clamp(26px,3vw,37px)/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
+.nc-live .nc-clock span {display:block;color:#e2e9df;font:500 12px/1.5 Arial,sans-serif;margin-top:4px}
+@media(max-width:880px){
+  section.nc-live {grid-template-columns:100%;font-size:16px;padding:clamp(18px,5vw,32px);gap:20px}
+  .nc-live .nc-clock {padding:20px 4px}
+  .nc-live .nc-clock p {margin-bottom:12px}
+  .nc-live .nc-clock span {font-size:clamp(10px,3vw,13px)}
+}
