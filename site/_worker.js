@@ -629,7 +629,7 @@ export default {
     }
 
     // Standalone workbook pages: no legacy guide hydration or third-party tracking.
-    if (url.pathname === "/welcome" || url.pathname === "/welcome/" || url.pathname === "/welcome/login" || url.pathname === "/welcome/login/" || /^\/welcome\/workbook\/[a-z0-9-]+\/?$/.test(url.pathname)) {
+    if (url.pathname === "/journey" || url.pathname === "/journey/" || url.pathname === "/welcome" || url.pathname === "/welcome/" || url.pathname === "/welcome/login" || url.pathname === "/welcome/login/" || /^\/welcome\/workbook\/[a-z0-9-]+\/?$/.test(url.pathname)) {
       const isDashboard = url.pathname === "/welcome" || url.pathname === "/welcome/";
       const page = isDashboard ? "dashboard" : url.pathname.split("/").filter(Boolean).pop();
       if (page === "login" && request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", {status:405,headers:{Allow:"GET, HEAD"}});
@@ -649,7 +649,7 @@ export default {
       // Reading the small static HTML asset also permits a safe fallback if rewriting fails.
       const workbookHtml = (await asset.text()).replace("<p class=\"muted\">For educational purposes only. This workbook does not replace advice or care from your qualified professionals. <a href=\"/welcome/workbook/copyright-and-disclaimer\">Read the full disclaimer.</a></p>", "")
         .replace(/<script defer src="\/assets\/workbook(?:-auth)?-v1\.js"><\/script>/,
-          '<link rel="stylesheet" href="/assets/workbook-account.css?v=7"><script defer src="/assets/workbook-account.js?v=10"></script>');
+          '<link rel="stylesheet" href="/assets/workbook-account.css?v=7"><link rel="stylesheet" href="/assets/nc-rewards.css?v=1"><script defer src="/assets/nc-rewards.js?v=1"></script><script defer src="/assets/workbook-account.js?v=11"></script>');
       headers.delete("Content-Length");
       headers.delete("Content-Encoding");
       headers.delete("ETag");

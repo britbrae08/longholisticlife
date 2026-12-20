@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#F7F4EE"><title>My Wellness Journey | Long Holistic Life</title><link rel="icon" href="/lhl-logo.webp"><link rel="stylesheet" href="/assets/workbook-v1.css?v=balanced-palette-2"><script defer src="/assets/workbook-v1.js"></script><link rel="stylesheet" href="/assets/workbook-dashboard-resources.css?v=3"><link rel="manifest" href="/workbook.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/lhl-180.png">
+<link rel="stylesheet" href="/assets/workbook-install.css?v=2">
+<script defer src="/assets/workbook-install.js"></script><link rel="stylesheet" href="/assets/nc-live.css">
+</head><body data-page="journey" data-unit="false"><a class="skip" href="#main">Skip to content</a><header class="top"><div class="shell"><a class="brand" href="/welcome"><img src="/lhl-logo.webp" alt="" width="45" height="45"><span>Long Holistic Life<small>NEW CREATION Workbook</small></span></a><a class="print-workbook" href="https://www.lulu.com/shop/brittany-roller/the-new-creation-workbook/paperback/product-gje9v6j.html?page=1&amp;pageSize=4" target="_blank" rel="noopener noreferrer">Buy a Printed Workbook</a><button id="install-workbook" type="button" hidden aria-label="Install App"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Install<span class="app-word"> App</span></span></button><nav aria-label="Main navigation"><details class="workbook-menu"><summary aria-label="Navigation menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></summary><div class="workbook-menu-panel"><a href="/welcome/login">Login</a><a href="/welcome">Dashboard</a><a href="https://calendly.com/brittany-longholisticlife/30min" target="_blank" rel="noopener noreferrer">Book a Call <span aria-hidden="true">↗</span></a></div></details></nav></div></header><main id="main" class="shell wellness">
+<a href="/welcome">← Workbook dashboard</a>
+<h1 id="journey-title">My Wellness Journey</h1>
+<section class="well-progress"><h2>NEW CREATION Workbook</h2>
+<p id="well-status" role="status">Loading your progress…</p>
+<progress hidden id="well-meter" aria-label="Units completed" max="11" value="0"></progress>
+<a hidden class="button" id="well-next" href="/welcome">Return to workbook</a></section>
+<section id="nc-rewards" class="nc-rewards" aria-label="Achievements and rewards"></section>
+</main><footer class="foot"><div class="shell"><span>© 2027 Brittany Roller · Long Holistic Life</span><a href="/welcome/workbook/copyright-and-disclaimer">Educational disclaimer</a><a href="/">LongHolisticLife.com</a><a href="mailto:brittany@longholisticlife.com">Contact Brittany</a></div></footer><dialog id="install-help" aria-labelledby="install-title">
+  <img src="/assets/lhl-180.png" width="58" height="58" alt="">
+  <h2 id="install-title">Install Long Holistic Life</h2>
+  <p>Open your workbook from your home screen or desktop.</p>
+  <details id="install-android"><summary>Android</summary>
+    <ol><li>Open this page in Chrome.</li><li>Tap the three dots and choose <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Choose <b>Install</b>. If you only see <b>Create shortcut</b>, select it and tap <b>Add</b>.</li></ol>
+  </details>
+  <details id="install-ios"><summary>iPhone or iPad</summary>
+    <ol><li>Open this page in Safari and tap <b>Share</b>. Look under the three dots if needed.</li><li>Scroll to <b>Add to Home Screen</b>. If missing, check <b>Edit Actions</b>.</li><li>Turn on <b>Open as Web App</b> if shown, then tap <b>Add</b>.</li></ol>
+  </details>
+  <details id="install-desktop"><summary>Computer</summary>
+    <p>In Chrome or Edge, select the install icon in the address bar and confirm. In Chrome you can also open the three-dot menu and choose <b>Cast, save, and share → Install page as app</b>. In Safari on Mac, choose <b>File → Add to Dock</b>.</p>
+  </details>
+  <p class="tip">No install option? Check if Long Holistic Life is already installed, or open <strong>longholisticlife.com/welcome</strong> in a regular browser window outside your email or social app.</p>
+  <form method="dialog"><button type="submit">Close</button></form>
+</dialog></body></html>

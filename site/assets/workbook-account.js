@@ -151,6 +151,9 @@
   }
   function accountMenu() {
     if (!panel) return;
+    const journeyLink = element("a","My Wellness Journey");
+    journeyLink.href = "/journey";
+    panel.querySelector('a[href="/welcome"]')?.after(journeyLink);
     const link = panel.querySelector('a[href="/welcome/login"]');
     if (user && link) link.textContent = "My Account";
     if (user) {
@@ -373,7 +376,24 @@
     box.append(save,button("Skip",() => box.remove()));
     message.after(box);
   }
+  const journey = page === "journey";
+  const rewards = window.WellnessJourney;
+  let completedUnits, savedAnswers;
+  function updateRewards(celebrate = false) {
+    if (user && unit && completedUnits && savedAnswers)
+      rewards?.snapshot(completedUnits,savedAnswers,page,celebrate);
+  }
   async function track() {
+    if (journey || unit) rewards?.start(client,user,() => flushResponses());
+    if (journey) {
+      if (!rewards) throw Error("Journey unavailable");
+      const state = user ? (await checked(own(progress))).filter(r=>r.completed).map(r=>r.lesson_slug) : guest().done;
+      // Only load keys of nonblank responses. Personal reflections stay in the workbook.
+      const keys = user ? await checked(table(responses).select("lesson_slug,field_key")
+        .eq("user_id",user.id).like("lesson_slug","unit-%").neq("response","")) : [];
+      rewards.overview(state,new Map(keys.map(r=>[r.lesson_slug+":"+r.field_key,true])));
+      return;
+    }
     if (!dashboard && !unit) return;
     let state;
     if (!user) state = guest();
@@ -386,6 +406,8 @@
       if (user) offerImport(state);
       return;
     }
+    completedUnits = new Set(state.done);
+    updateRewards();
     let done = state.done.includes(page);
     const row = {user_id:user?.id,lesson_slug:page};
     const stamp = () => new Date().toISOString();
@@ -414,6 +436,8 @@
           localStorage.setItem(guestKey,JSON.stringify({...local,last:page}));
         }
         done = !done;
+        if (done) completedUnits.add(page); else completedUnits.delete(page);
+        updateRewards(true);
         sync();
       } catch {
         complete.disabled = false;
@@ -713,6 +737,8 @@
           if (field.matches("input,textarea")) field.maxLength = 100000;
         }
         ready = true;
+        savedAnswers = new Map([...saved].map(([k,v])=>[page+":"+k,v]));
+        updateRewards();
         report("Responses save automatically to your account. Only enter information you’re comfortable storing online.");
       } catch {
         report("Could not load saved responses. Retry before entering new answers.","error");
@@ -736,8 +762,10 @@
           })),{onConflict:"user_id,lesson_slug,field_key"}));
           for (const [key,value] of batch) {
             saved.set(key,value);
+            savedAnswers.set(page+":"+key,value);
             if (pending.get(key) === value) pending.delete(key);
           }
+          updateRewards(true);
           return true;
         } catch {
           report("Responses not saved. Check your connection and retry before leaving.","error",true);
@@ -863,7 +891,8 @@
     } else {
       message.textContent = "We couldn't check your account connection. Your saved progress is unchanged.";
       message.append(" ",button("Retry connection",()=>location.reload()));
-      if (dashboard) $("#progress-count").textContent = "Reconnecting to your progress";
+      if (page==="journey") $("#well-status").textContent = "Please reconnect and reload to see your journey.";
+    if (dashboard) $("#progress-count").textContent = "Reconnecting to your progress";
       if (notes) notes.textContent = "Reconnect to view your saved highlights.";
     }
     return;
@@ -877,6 +906,10 @@
   }
   if (login) return showLogin();
   track().catch(() => {
+    if (journey) {
+      $("#well-status").textContent = "Could not load your journey. Refresh to try again.";
+      $("#nc-rewards").hidden = true;
+    }
     message.textContent = "Could not sync your progress. Reload to try again.";
     if (dashboard) $("#progress-count").textContent = "Progress unavailable";
   });
